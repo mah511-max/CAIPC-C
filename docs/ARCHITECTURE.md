@@ -742,3 +742,91 @@ This is a provisional integration order, not a commitment to OpenAI as the only 
 - OpenHands Agent Server should be protected with session keys or scoped short-lived JWTs as appropriate. Keep secrets out of agent prompts and workspaces.
 - Long-running tasks need an always-on execution host or managed workspace. A local Mac process is not sufficient when the user expects work to continue while logged out or away.
 - CAIPCC must own the authoritative mission/task/approval record even when an external runtime stores its own thread history.
+
+
+## 25. Chief of Staff runtime evaluation: Hermes versus custom runtime (2026-12-25)
+
+### Hermes as a candidate Chief of Staff runtime
+
+Hermes is a mature, provider-flexible agent runtime with multiple programmatic integration surfaces:
+- API Server: HTTP/OpenAI-compatible interface and SSE event streams.
+- TUI Gateway: JSON-RPC over stdio/WebSocket for custom clients requiring fine-grained sessions, slash commands, approvals, and streaming.
+- ACP: IDE/editor integration.
+- All three surfaces use the same AIAgent core.
+
+The API Server currently exposes run creation/status/events, steer, stop, queued-run cancellation, approval and clarification resolution, scheduled-job management, and machine-readable capability discovery. This is sufficient to prototype a custom Command HQ client without using Hermes' own desktop UI.
+
+Hermes also provides:
+- Provider/model selection and hot-swapping.
+- Named agents/profiles with separate Hermes state directories.
+- SQLite session persistence and full-text session search.
+- Bounded curated memory and optional external memory providers.
+- Skills, MCP servers, plugins, toolsets, cron, and subagent delegation.
+- Local, Docker, SSH, Modal, Daytona, Vercel Sandbox, and other terminal backends.
+
+Official docs:
+- https://hermesagent.com/docs/developer-guide/programmatic-integration
+- https://hermesagent.com/docs/user-guide/features/api-server
+- https://hermesagent.com/docs/developer-guide/architecture
+- https://hermesagent.com/docs/user-guide/features/delegation
+- https://hermesagent.com/docs/user-guide/features/memory
+- https://hermesagent.com/docs/user-guide/profiles
+
+### Important limits relative to CAIPCC
+
+Hermes is an agent runtime, not a complete mission command platform.
+
+It does not replace CAIPCC's need to own:
+- Mission, formation, and versioned template records.
+- Cross-domain workspace boundaries and access policy.
+- Authoritative task/dependency/approval state.
+- Mission organization, role assignments, reporting relationships, and after-action history.
+- System-wide resource/budget controls and audit.
+- The Command HQ dashboard and its cross-runtime operational picture.
+
+Hermes profiles isolate Hermes configuration, sessions, skills, credentials, memory, and related state, but profiles are not operating-system sandboxes. On a local terminal backend, an agent can still access files available to the operating-system user. Use OS-level isolation (Docker/VM/dedicated account), explicit workspace mounts, and tool restrictions for real boundaries.
+
+Hermes' persistent MEMORY.md and USER.md are deliberately bounded (2,200 and 1,375 characters). Session history/search is larger, but neither should become CAIPCC's institutional knowledge system. CAIPCC must own durable mission history, decisions, SOPs, and structured operational state.
+
+Delegated subagents inherit the parent's enabled toolsets, with some tools blocked from children. This is useful for capability ceilings, but it is not a substitute for CAIPCC's per-mission policy engine. Hermes' delegation model is a tree of agent runs, not the full dynamic formation/template system.
+
+Security caveat: the API Server gives access to Hermes' toolset, including terminal commands, and requires a bearer key. Toolsets can be configured, but the server must not be exposed with unrestricted host access. Dangerous-command approval defaults to deny in unattended API/webhook contexts; changing unattended mode to approve can automatically approve dangerous commands. Do not use that setting as a substitute for CAIPCC's action-specific authorization. Use a restricted toolset, isolated execution backend, and CAIPCC-controlled approval tools/policies.
+
+Official security/profile/toolset docs:
+- https://hermesagent.com/docs/user-guide/security
+- https://hermesagent.com/docs/user-guide/profiles
+- https://hermesagent.com/docs/reference/toolsets-reference
+- https://hermesagent.com/docs/user-guide/configuration
+
+### Custom Chief of Staff runtime — what this should mean
+
+Do not confuse a custom Chief of Staff role with building a complete custom agent harness.
+
+A full custom runtime would need to implement or integrate:
+- Model/provider calls and routing.
+- Conversation/session management.
+- Prompt and context assembly.
+- Tool discovery and execution.
+- Streaming and interruption.
+- Persistent state and memory.
+- Delegation and child-run lifecycle.
+- Approval and clarification handling.
+- Retries, timeouts, cancellation, and recovery.
+- Scheduling and unattended execution.
+- Sandboxing, credentials, audit, and observability.
+
+This is substantial work and duplicates mature runtime capabilities. It is not the preferred starting point.
+
+A **thin CAIPCC-owned Chief of Staff service** is different and remains necessary. It should own the Chief of Staff's CAIPCC-specific mission logic, policies, context retrieval, and tool surface while delegating the actual model/tool loop to a replaceable runtime such as Hermes. It can later replace or augment Hermes without changing mission records or Command HQ.
+
+### Recommended architecture hypothesis
+
+Use a hybrid:
+1. CAIPCC owns mission authority, mission templates/formations, task state, permissions, approvals, durable knowledge, and audit.
+2. Hermes is a leading candidate for the initial Chief of Staff agent runtime, accessed through its API Server or TUI Gateway.
+3. The Chief of Staff receives a narrow CAIPCC MCP/tool interface for mission planning, task creation, status, context retrieval, and approval requests.
+4. The Command HQ frontend talks to CAIPCC, not directly to every Hermes endpoint or external runtime.
+5. Hermes session IDs and events are linked to CAIPCC records, but Hermes memory/session storage is not the source of truth.
+6. Keep the Chief of Staff runtime adapter replaceable. A custom runtime or another framework should be introduced only when a concrete limitation justifies it.
+
+This preserves the user's one-Command-HQ goal while avoiding premature construction of a new agent harness.
