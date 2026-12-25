@@ -525,3 +525,71 @@ Official documentation reviewed:
 8. Test a long-running task on a remote always-on host.
 9. Collect diffs, test results, logs, and final artifacts.
 10. Compare setup complexity, reliability, provider flexibility, and cost.
+
+
+## 16. Stage 3 research notes — Hermes versus a custom Chief of Staff runtime — 2026-12-25
+
+Documentation-based assessment; not yet a hands-on integration test.
+
+### Hermes
+**Role:** candidate initial Chief of Staff agent runtime.
+
+Confirmed integration surfaces:
+- API Server: HTTP/OpenAI-compatible API and SSE; supports run lifecycle, status, events, steering, stopping, approval/clarification resolution, and jobs.
+- TUI Gateway: JSON-RPC for fine-grained custom clients.
+- ACP: editor integration.
+All use the same AIAgent core.
+
+Strengths:
+- Existing agent loop, provider/model routing, tool registry, MCP, skills, plugins, session persistence, memory, subagents, and scheduling.
+- API is suitable for a custom UI; the user does not need to use Hermes' own interface.
+- Model/provider hot-swapping helps avoid provider lock-in.
+- Named profiles allow distinct Hermes configurations and histories.
+
+Limitations:
+- Hermes is not the CAIPCC mission/task/workspace/permission system.
+- Profiles isolate Hermes data but do not themselves provide OS-level filesystem isolation.
+- Built-in curated memory is intentionally small; use CAIPCC's own knowledge and operational records.
+- Subagents inherit parent toolsets and have restrictions; this does not replace dynamic mission formations or CAIPCC policy enforcement.
+- API Server access includes Hermes tools, including terminal commands. Protect its bearer key, restrict toolsets, and use OS/container isolation.
+- Unattended dangerous-command approval defaults to deny; setting unattended mode to approve can automatically approve dangerous commands. Do not treat Hermes' approval heuristics as CAIPCC's governance system.
+
+### Custom Chief of Staff runtime
+**Role:** CAIPCC-owned model/agent execution layer.
+
+A full custom agent harness would duplicate session management, tool loops, provider routing, memory, streaming, delegation, retries, approvals, scheduling, and recovery. That is too much to build before proving a need.
+
+A thin CAIPCC-owned Chief of Staff service is still valuable and likely necessary. It owns mission-specific logic and policies, retrieves CAIPCC context, exposes a narrow tool surface, and uses a replaceable runtime/model provider.
+
+### Current recommendation
+**Hybrid, with Hermes as the leading initial runtime candidate and CAIPCC as the authority.**
+
+Do not build a full custom agent harness now. Do build the CAIPCC mission/control plane and a thin runtime adapter. Prototype Hermes API Server or TUI Gateway with:
+- One Command HQ client.
+- A narrow CAIPCC MCP/tool surface.
+- A test workspace in Docker or a remote VM.
+- No broad host filesystem access.
+- CAIPCC-owned approval records and mission/task state.
+- Hermes sessions linked to, but not authoritative over, CAIPCC missions.
+
+Official docs reviewed:
+- https://hermesagent.com/docs/developer-guide/programmatic-integration
+- https://hermesagent.com/docs/user-guide/features/api-server
+- https://hermesagent.com/docs/developer-guide/architecture
+- https://hermesagent.com/docs/user-guide/features/delegation
+- https://hermesagent.com/docs/user-guide/features/memory
+- https://hermesagent.com/docs/user-guide/profiles
+- https://hermesagent.com/docs/user-guide/security
+- https://hermesagent.com/docs/reference/toolsets-reference
+
+### Required hands-on tests
+1. Connect a prototype client to Hermes API Server or TUI Gateway.
+2. Start, continue, steer, stop, and resume a session.
+3. Stream tool and lifecycle events into a CAIPCC-style event feed.
+4. Trigger an approval and clarification; resolve them through a mock Command HQ approval UI.
+5. Expose only the CAIPCC tools needed by the Chief of Staff.
+6. Verify toolset restrictions and container/VM boundaries.
+7. Test delegated child behavior, tool inheritance, cancellation, and completion delivery.
+8. Restart the gateway mid-run and inspect interruption/unknown recovery.
+9. Verify Hermes memory/session state is separate from CAIPCC institutional records.
+10. Test provider/model switching without changing mission records or Command HQ.
