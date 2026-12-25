@@ -123,7 +123,7 @@ Deliverable: multiple agents can work in parallel on isolated branches and retur
 
 Deliverable: durable, navigable knowledge that supports agents without leaking across workspaces.
 
-## 10. Phase 8 — Dashboard and communications
+## 10. Phase 8 — Command HQ dashboard and communications
 
 - Workspace selector.
 - Task board.
@@ -135,7 +135,7 @@ Deliverable: durable, navigable knowledge that supports agents without leaking a
 - Mobile-friendly interface.
 - Voice interaction experiments.
 
-Deliverable: unified human command surface.
+Deliverable: unified Command HQ providing system-wide situational awareness and drill-down into mission/specialist views.
 
 ## 11. Phase 9 — Always-on and operations automation
 
@@ -211,3 +211,53 @@ Success: traceable, balanced research rather than generic summary.
 ## 15. Future product possibility
 
 A product for other users may emerge after the personal system works. Do not optimize for multi-tenancy, billing, onboarding, or generic configurability now. However, keep modular adapters, explicit workspace boundaries, documented APIs, and clean configuration so later productization remains possible.
+
+
+## 16. Mission-oriented design and Command HQ workstream
+
+The following direction is accepted and should shape the roadmap:
+
+- One primary Command HQ is the normal user entry point and interface to the Chief of Staff.
+- The Chief of Staff helps clarify objectives, assess feasibility and risk, choose a mission category/formation, and select or adapt a template.
+- Different mission types can use different formations; do not assume one universal hierarchy.
+- Mission templates are modular and versioned. They define roles, reporting, workflow, tools, permissions, verification, approvals, and outputs.
+- Teams are right-sized and temporary where possible. Roles do not automatically mean permanent agents.
+- The user can drill into specialist areas or external tools when useful, without being required to manage a fleet of disconnected applications.
+- A live dashboard is a core long-term requirement, implemented after mission/task/event state is reliable.
+
+### Suggested implementation order for Command HQ
+
+1. Stabilize mission, formation, template, role-assignment, and task data models.
+2. Expose read APIs for missions, active organization, task tree, events, approvals, and artifacts.
+3. Build a modest Command HQ overview with active missions, status, blockers, and approvals.
+4. Add mission detail with formation/roles, task dependencies, event feed, and artifacts.
+5. Add live updates via SSE/WebSockets when the event stream is reliable.
+6. Add deeper specialist views, resource/logistics monitoring, mobile access, and richer visual organization maps based on observed use.
+
+Do not delay the dashboard as an idea, but do not build a visually elaborate dashboard before the data and workflows it represents exist.
+
+## 17. Next evaluation sequence
+
+Proceed in this order, recording evidence and unresolved questions in `DECISIONS_AND_OPEN_QUESTIONS.md`:
+
+1. T3 versus OpenHands versus Paradev for development management.
+2. Codex App Server versus Codex SDK versus OpenHands for direct execution.
+3. Hermes versus a minimal custom Chief of Staff runtime.
+4. OpenAI versus Anthropic models for different roles (Chief of Staff, tutoring, research, coding, review, routine tasks).
+5. ChatGPT versus Claude consumer subscriptions for everyday personal use, kept separate from API/provider choices for CAIPCC.
+
+For each stage: inspect current official docs, identify actual integration surfaces, distinguish UI features from API/SDK capabilities, compare cost and limits, and design a realistic hands-on test. Do not declare a winner from feature lists alone.
+
+## 18. Governing design principles
+
+Every roadmap decision and experiment must be evaluated against these nine principles:
+
+1. **You retain ultimate authority.** The system is accountable to you, not autonomous for its own sake.
+2. **Mission-oriented organization.** Structure is determined by the objective, scale, complexity, and risk.
+3. **Right-sized teams.** Don't create unnecessary agents, managers, or workflows.
+4. **Separation of responsibilities.** Planning, execution, verification, and authorization should not automatically be the same responsibility.
+5. **Independent execution.** Missions should continue when you are unavailable, within their authorized limits.
+6. **Replaceable infrastructure.** Changing a model, harness, or provider shouldn't require redesigning the whole system.
+7. **Persistent institutional knowledge.** Lessons, decisions, procedures, and mission history should accumulate.
+8. **Human oversight where it matters.** Financial commitments, public communications, deployments, and other consequential actions need appropriate authorization.
+9. **Adaptability.** The system should be able to propose new mission structures when existing templates don't fit.
