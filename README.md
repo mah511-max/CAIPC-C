@@ -21,18 +21,36 @@ Do not build a complete custom agent harness at the outset. Do not make any one 
 - [Decisions and open questions](docs/DECISIONS_AND_OPEN_QUESTIONS.md)
 - [Roadmap and experiments](docs/ROADMAP_AND_EXPERIMENTS.md)
 
-## Working principles
+## Foundational design principles
 
-- One unified environment; separate workspaces and permissions.
-- Custom coordination and governance; reuse mature execution systems.
-- Replaceable agents and providers.
-- Specific task briefs and acceptance criteria to avoid low-quality generic output.
-- Durable operational memory outside chat context.
-- Human-readable linked knowledge, potentially with Obsidian.
-- High autonomy with action-based limits, approvals, and audit.
-- Remote/cloud execution so the Mac does not have to remain on.
-- Personal system first; possible productization only after it works.
+These are the project's governing principles and should guide architecture, implementation, and future tradeoffs:
+
+1. **You retain ultimate authority.** The system is accountable to you, not autonomous for its own sake.
+2. **Mission-oriented organization.** Structure is determined by the objective, scale, complexity, and risk.
+3. **Right-sized teams.** Don't create unnecessary agents, managers, or workflows.
+4. **Separation of responsibilities.** Planning, execution, verification, and authorization should not automatically be the same responsibility.
+5. **Independent execution.** Missions should continue when you are unavailable, within their authorized limits.
+6. **Replaceable infrastructure.** Changing a model, harness, or provider shouldn't require redesigning the whole system.
+7. **Persistent institutional knowledge.** Lessons, decisions, procedures, and mission history should accumulate.
+8. **Human oversight where it matters.** Financial commitments, public communications, deployments, and other consequential actions need appropriate authorization.
+9. **Adaptability.** The system should be able to propose new mission structures when existing templates don't fit.
+
+## Mission-oriented command model
+
+CAIPCC is being designed as a **Mission-Oriented AI Command & Control** environment. One primary Command HQ is the normal user interface. From it, the user can inspect and enter specialist mission views, development workspaces, forward operations views, logistics, or other functional areas when useful. Separate specialist products may still be opened when their capabilities justify it, but the user should not have to operate a collection of disconnected AI apps.
+
+Mission organization is dynamic. Different mission types may need fundamentally different formations, not merely different agents in an identical hierarchy. Mission templates are modular blueprints that can be selected, combined, customized, or proposed when a new structure is needed. The military analogy is a design aid for specialization and command relationships, not a literal software hierarchy.
+
+## Current working architecture
+
+- One primary Command HQ/interface; specialist views are available on demand.
+- CAIPCC owns cross-domain task state, workspaces, permissions, coordination, approvals, and audit.
+- A Chief of Staff collaborates with the user to clarify objectives, design missions, organize teams, and supervise execution.
+- Mission-specific formations and templates determine roles, reporting, workflows, tools, and approval boundaries.
+- Execution can be manager-mediated (e.g. T3/Paradev) or direct (e.g. Codex App Server/SDK, OpenHands), or a hybrid.
+- Existing models, runtimes, and execution systems remain replaceable.
+- A live command dashboard is a core long-term interface: missions, formations, agents, dependencies, progress, blockers, approvals, alerts, and artifacts.
 
 ## Status
 
-No final product name, primary assistant, coding manager, cloud provider, or subscription has been selected. See the decisions document for current recommendations and unresolved questions.
+No final product name, Chief of Staff runtime/model, coding manager, cloud provider, or subscription has been selected. The mission-oriented command model, dynamic formations/templates, single Command HQ principle, and live dashboard direction are accepted design directions. See the decisions document for current recommendations and unresolved questions.
