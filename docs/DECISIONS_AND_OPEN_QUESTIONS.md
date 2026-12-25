@@ -214,3 +214,46 @@ Product capabilities, APIs, plans, pricing, and usage limits change. Before choo
 - Verify whether an API can create, monitor, resume, and cancel sessions.
 - Record date, docs URL, test results, and limitations.
 - Do not infer an integration exists just because a product has MCP support.
+
+
+## 9. Current product and subscription verification — 2026-12-25
+
+### ChatGPT vs Codex for one subscription
+
+Official OpenAI Help Center documentation currently states:
+- Codex is included across ChatGPT plans, including Free and Go; usage limits vary by plan.
+- Codex Cloud is available to eligible Plus and higher plans, subject to rollout and workspace settings.
+- ChatGPT Plus is currently listed at US$20/month.
+- Plus has a shared ChatGPT/Codex allowance with both five-hour and weekly limits. Instant text chats do not consume that shared allowance, while Codex tasks and higher-reasoning/advanced activity do.
+- API usage is billed separately from the ChatGPT subscription.
+
+Sources:
+- https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
+- https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus
+- https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits
+
+**Recommendation remains ChatGPT Plus as the one initial paid subscription** if the user wants a broad assistant for learning/research/planning and access to Codex for coding. This is not a claim that Plus provides unlimited Codex capacity. Start with the user's current Free access and upgrade only when the additional general ChatGPT capabilities and Codex allowance justify the cost. Do not buy a separate Codex/API subscription just to prototype CAIPCC.
+
+### Codex integration guidance
+
+OpenAI's current Codex-as-a-platform guidance distinguishes:
+- `codex exec` for bounded noninteractive jobs.
+- Codex SDK for programmatic workflows.
+- Codex App Server for an application that needs persistent conversations, streamed events, interruption, tool exposure, and approval handling.
+
+Official source:
+- https://developers.openai.com/blog/codex-as-a-platform
+
+Treat the SDK and App Server as separate integration choices. Prototype them before selecting the first CAIPCC adapter; do not assume that subscription access is equivalent to API billing or unrestricted production service access.
+
+### Paradev cloud workspace verification
+
+Current Paradev documentation says Cloud Workspaces run on a cloud machine and continue when the laptop is closed; users can reopen them from desktop or mobile. The product page lists Small/Medium/Large sizes up to 8 vCPU and 16 GB, and its documentation says cloud workspaces require a paid plan and are subject to organization usage limits.
+
+Sources:
+- https://paradev.com/cloud
+- https://docs.paradev.com/cloud-workspaces
+- https://paradev.com/changelog
+
+This validates the user's core hypothesis: remote cloud workspaces can remove the Mac as the execution host for supported coding tasks. They do not remove model/provider limits, cloud usage costs, concurrency limits, external service dependencies, or the need to verify how CAIPCC can programmatically create, inspect, resume, and cancel workspaces.
+
