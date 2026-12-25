@@ -324,3 +324,33 @@ Acceptance tests:
 - Hermes session/memory storage can be rebuilt or replaced without losing CAIPCC's institutional knowledge.
 
 Compare Hermes with a thin custom runtime only after this prototype reveals concrete gaps. Do not build a complete custom agent harness unless the required capabilities cannot be achieved safely and reliably with an existing runtime.
+
+
+## 22. Stage 4 — provider/model routing evaluation
+
+Build a provider-neutral model registry and role router only after the basic runtime adapter exists. Do not hard-code one model as the Chief of Staff or one provider as the system default.
+
+Evaluate these roles:
+- Chief of Staff / mission planning.
+- Development lead and routine implementation worker.
+- Research lead and source-verification specialist.
+- Tutor / learning assistant.
+- Independent code reviewer.
+- Routine high-volume subagent.
+- Visual reasoning / computer-use specialist.
+
+Use the same prompts, context, tools, and execution environment for each provider. Compare equivalent effort settings and both equal-budget and best-quality configurations.
+
+Scoring:
+- Correctness and completeness.
+- Instruction and scope adherence.
+- Clarification quality and requirement gathering.
+- Source quality and factual grounding.
+- Tool selection/argument accuracy.
+- Ability to respect permissions and approval gates.
+- Recovery from tool failures and interruptions.
+- User learning outcomes for tutoring.
+- Cost and latency per accepted result.
+- Token use and retry frequency.
+
+Keep pure model tests separate from native agent-harness tests (Codex versus Claude Code). Consumer subscriptions are a separate Stage 5 decision; API usage is separately billed and should be budgeted independently.
