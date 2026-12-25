@@ -511,3 +511,146 @@ caipcc/
 ## 19. Open design constraint
 
 The exact boundary between manager-mediated execution and direct runtime execution remains open. The target is not to choose one permanent coding manager. Start with the lowest-friction reliable adapter, then add direct SDK/API execution where it improves control, recovery, or cloud operation.
+
+
+## 20. Mission-oriented organization and command model
+
+### 20.1 Command relationship
+
+The user's authority is at the top of the system. The Chief of Staff is the primary collaborator and coordinator. Below that, each mission receives an organization designed for its objective and risk. Mission leads, functional teams, specialist roles, workflows, and execution agents are assembled as needed.
+
+This is a logical command/responsibility model, not necessarily a permanent tree of individual AI instances:
+
+- **User / mission authority:** sets objectives, retains ultimate authority, and approves consequential decisions.
+- **Chief of Staff:** clarifies intent, advises on feasibility, designs the mission organization, coordinates, monitors, and reports.
+- **Mission command / mission lead:** owns a mission's plan and coordination within delegated authority. This may be an agent, workflow, or combined responsibility.
+- **Functional groups / specialist teams:** provide capabilities required by that mission.
+- **Execution agents and tools:** perform scoped tasks using selected models, harnesses, and workspaces.
+- **Independent verification:** tests or reviews outcomes where risk or complexity warrants separation.
+
+A role is a responsibility and capability definition. It does not automatically require a dedicated persistent agent.
+
+### 20.2 Mission categories and formations
+
+Do not impose one universal organization on every task. A mission category may select a different formation: different command/reporting relationships, specialist groupings, support elements, operating procedures, and quality gates.
+
+Illustrative categories (not a final taxonomy):
+- Reconnaissance / discovery: source gathering, environment assessment, uncertainty reduction, independent validation.
+- Direct-action / bounded execution: tightly scoped execution team, clear objective, fast coordination, explicit authorization limits.
+- Sustained engineering: architecture, implementation teams, infrastructure, QA, release management, and long-running dependencies.
+- Research and analysis: research direction, subject specialists, source verification, synthesis, and review.
+- Learning and training: tutor, diagnostic assessment, guided practice, and feedback; the system must not replace the learner's work when the goal is learning.
+- Business/organizational operations: operations coordination, functional owners, communications preparation, reporting, and decision support.
+- Creative production: creative direction, production specialists, editorial review, and delivery.
+- Infrastructure/incident response: triage, diagnostics, containment, recovery, verification, and escalation, with strict pre-authorized actions.
+
+The Chief of Staff may combine mission categories for a hybrid objective. For example, a website initiative may combine engineering, research, creative production, and business operations.
+
+### 20.3 Formation versus mission template
+
+Keep these concepts distinct:
+
+- **Formation:** the broad organizational pattern appropriate to a category of mission. It defines typical command relationships, functional groupings, and support structure.
+- **Mission template:** a configurable blueprint for executing a specific recurring type of mission within one or more formations. It defines roles, workflows, task patterns, tools, gates, and outputs.
+
+A mission template can be used with different scales and providers. A formation can host multiple templates. Templates may be composed from reusable modules such as research, implementation, review, deployment preparation, or communications.
+
+### 20.4 Template schema
+
+A future template record should support:
+- ID, name, version, description, and mission category.
+- Intended outcomes, scope assumptions, and suitability criteria.
+- Formation reference and command/reporting graph.
+- Roles, capabilities, required/optional status, and role limits.
+- Workflows, task blueprints, dependencies, and handoff contracts.
+- Tool/runtime requirements and acceptable adapter alternatives.
+- Workspace scope, data classifications, and permission ceilings.
+- Budget/time limits and execution constraints.
+- Verification and acceptance criteria.
+- Approval gates, escalation policy, and user-notification rules.
+- Expected artifacts, reporting format, and completion conditions.
+- Lessons-learned prompts and version/deprecation metadata.
+
+Templates should be data/configuration where practical, not hard-coded control flow. The platform must validate templates before use. The Chief of Staff may draft a new template, but changes to canonical templates should be versioned and auditable.
+
+### 20.5 Dynamic organization lifecycle
+
+1. Intake objective and context.
+2. Clarify requirements and determine risk/complexity.
+3. Classify mission and recommend a formation.
+4. Select, compose, or draft a mission template.
+5. Right-size roles and select agents/capabilities.
+6. Validate workspace, tools, budget, and permission limits.
+7. Present the proposed plan and approval gates to the user when required.
+8. Instantiate the mission and dispatch work.
+9. Monitor, resize, reorganize, or reassign as circumstances change.
+10. Verify completion and capture an after-action record.
+11. Release temporary assignments while retaining mission history and reusable lessons.
+
+### 20.6 One Command HQ and specialist destinations
+
+The normal user experience should be one primary application/interface: **Command HQ**. It is the single point of access to the Chief of Staff and the overall mission picture.
+
+From Command HQ, the user can drill into:
+- Mission command views.
+- Specialist team/workspace views.
+- Development frontlines and coding sessions.
+- Forward operations posts for a specific mission.
+- Logistics views for resources, artifacts, integrations, and execution capacity.
+- Research, learning, or business-operations areas.
+
+These are conceptual destinations and UI views, not necessarily separate applications or infrastructure services. The user should not need to open every specialist product to supervise ordinary work. External specialist applications remain optional when they provide meaningful capabilities.
+
+### 20.7 Live command dashboard
+
+The dashboard is the principal visual expression of Command HQ. It should be event-driven and show current operational state, not simply aggregate chat transcripts.
+
+Core dashboard domains:
+- **Command overview:** mission status, priorities, health, upcoming deadlines, and alerts.
+- **Organization:** active formation, reporting relationships, role assignments, agent status, and capacity.
+- **Mission board:** objectives, task tree, dependencies, owners, handoffs, and milestones.
+- **Operations feed:** progress events, blockers, exceptions, retries, and recent decisions.
+- **Approvals:** user decisions, permission requests, budget exceptions, and consequential actions.
+- **Logistics/resources:** execution environments, provider availability, budgets/usage, integrations, artifacts, and credentials status (never expose secrets).
+- **Mission room:** focused view of a single mission with its plan, team, tasks, artifacts, and discussion.
+- **Knowledge/after-action:** decisions, lessons, procedures, and reusable templates.
+
+The dashboard should support drill-down and return to the system-wide picture. Live updates can use SSE or WebSockets once the event model is stable. The first dashboard should be deliberately modest: overview, mission detail, task state, event feed, and approvals. More elaborate visual organization maps can follow actual use.
+
+### 20.8 Organizational model versus execution infrastructure
+
+Keep the organizational model independent of the execution layer. A Development Formation or Research Cell is a CAIPCC concept; T3 is a coding manager; Paradev is a workspace/manager candidate; Codex and Claude Code are execution harnesses; OpenHands is a programmable runtime. A mission formation should be able to use different adapters without changing its meaning or history.
+
+CAIPCC's system of record must retain mission identity, formation/template versions, assignments, work orders, permissions, approvals, execution links, artifacts, and after-action outcomes.
+
+## 21. Separation of interface, Chief of Staff, and model provider
+
+These are separate architectural choices:
+
+1. **Interface:** where the user interacts (Command HQ web app, mobile, voice, or a connected conversational surface).
+2. **Chief of Staff runtime:** the service/process responsible for conversation state, planning, tool use, delegation, and mission supervision.
+3. **Model provider/model:** the inference engine selected for a particular role or task.
+
+Do not assume that the ChatGPT or Claude consumer application is itself an embeddable Chief of Staff runtime. Consumer subscriptions, developer APIs, and custom application runtimes are separate products and billing paths. A provider-neutral CAIPCC Chief of Staff service can use different models for planning, research, coding, review, or lower-cost routine tasks. Model routing should be an implementation detail behind a stable interface.
+
+Hermes remains a candidate runtime/foundation, not a settled architecture. A custom Chief of Staff runtime is also an option, but should be minimal and reuse existing agent frameworks rather than rebuilding the full agent loop. The interface should remain replaceable.
+
+## 22. Foundational design principles
+
+These principles govern architecture and implementation:
+
+1. **You retain ultimate authority.** The system is accountable to you, not autonomous for its own sake.
+2. **Mission-oriented organization.** Structure is determined by the objective, scale, complexity, and risk.
+3. **Right-sized teams.** Don't create unnecessary agents, managers, or workflows.
+4. **Separation of responsibilities.** Planning, execution, verification, and authorization should not automatically be the same responsibility.
+5. **Independent execution.** Missions should continue when you are unavailable, within their authorized limits.
+6. **Replaceable infrastructure.** Changing a model, harness, or provider shouldn't require redesigning the whole system.
+7. **Persistent institutional knowledge.** Lessons, decisions, procedures, and mission history should accumulate.
+8. **Human oversight where it matters.** Financial commitments, public communications, deployments, and other consequential actions need appropriate authorization.
+9. **Adaptability.** The system should be able to propose new mission structures when existing templates don't fit.
+
+These principles are normative design constraints. Policy enforcement must live in CAIPCC, not only in model prompts. Autonomy is scoped by workspace, mission, action type, budget, duration, and approval policy.
+
+## 23. Updated user-facing architecture summary
+
+The intended experience is: the user opens Command HQ, discusses an objective with the Chief of Staff, and collaborates on a viable plan. The Chief of Staff recommends a mission category and formation, selects or adapts a mission template, and assembles a right-sized team. CAIPCC dispatches work through manager-mediated or direct execution adapters. The mission continues within its authority when the user is away. Command HQ shows progress, blockers, organization, approvals, and results. The user can drill into any part of the operation but remains the final authority for consequential decisions.
