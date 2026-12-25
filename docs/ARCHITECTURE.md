@@ -1,0 +1,513 @@
+# CAIPCC — Architecture and Technical Specification
+
+> Version: 0.2  
+> Status: proposed target architecture; implementation not yet started  
+> Last updated: 2026-12-25  
+> Naming: CAIPCC is a working project label; "NEXUS" was only a conversational codename.
+
+## 1. Executive architecture
+
+CAIPCC is a **custom control plane built around existing agent execution frameworks**.
+
+The system should own:
+- User/workspace identity and access boundaries.
+- Agent registry and capability descriptions.
+- Task intake, specification, assignment, state, and history.
+- Workflow coordination and delegation.
+- Policy enforcement, approvals, budgets, and audit.
+- Cross-agent context packaging and memory retrieval.
+- Unified notifications and eventually a dashboard/voice interface.
+
+External systems should provide:
+- Model inference.
+- Agent harnesses and tool loops.
+- Coding environments and isolated workspaces.
+- Browser and application automation.
+- Specialist integrations.
+
+This is a deliberate middle ground between merely wiring T3 Code into everything and building a complete custom agent harness.
+
+### The simple analogy
+
+- **Control plane:** air traffic control / dispatch. It knows what work exists, who is allowed to do it, where it should go, and whether it is complete.
+- **Execution framework/harness:** the aircraft/engine/factory. It actually runs an agent, gives it tools and a workspace, and manages its execution loop.
+- **Agent/model:** the worker/intelligence performing the task.
+- **CAIPCC:** owns the overall operation and system of record.
+
+A coding manager such as T3 Code may itself coordinate coding agents and sessions. It can be a coding-specific subsystem, but CAIPCC should not rely on it as the only source of task state or as the authority for non-coding workflows.
+
+## 2. Architectural decision: custom control plane + existing execution
+
+### Option A — CAIPCC as a custom control plane
+
+CAIPCC creates and owns tasks, chooses an execution target, sends work to an adapter, receives events/results, enforces policy, and stores the authoritative record. Existing systems such as T3, Paradev, Codex App Server, or OpenHands execute the work.
+
+Advantages:
+- One task and permission model across learning, research, software, and operations.
+- Agents and providers are replaceable.
+- CAIPCC owns durable history and context.
+- Can integrate multiple execution environments.
+- Avoids implementing the agent loop and every tool integration from scratch.
+
+Costs:
+- We must implement task lifecycle, adapters, event normalization, approvals, and reliable orchestration.
+- External systems have different APIs and capabilities.
+- Some manager integrations may expose only part of their native functionality.
+
+### Option B — build on an existing execution framework
+
+Use an existing framework such as OpenHands or a manager such as T3 as the main place where tasks are launched and managed. CAIPCC adds custom memory, workspaces, integrations, and a user-specific interface around it.
+
+Advantages:
+- Faster initial coding execution.
+- Reuses mature session, workspace, and execution behavior.
+- Less initial infrastructure to write.
+
+Costs:
+- The selected framework may dictate task/session semantics.
+- Non-coding work may fit poorly.
+- Data, permissions, and recovery may be split across tools.
+- Replacing the framework later may be difficult if it owns the authoritative state.
+
+### Chosen direction: hybrid, with CAIPCC as authority
+
+CAIPCC owns cross-domain task records, workspaces, policies, and audit. It delegates execution to external frameworks. Initially, it may use manager MCP interfaces where practical. Over time, it can add direct SDK/API adapters for systems that justify deeper integration.
+
+Do **not** build a full custom harness initially. Do **not** make T3 a permanent mandatory execution layer. Keep T3 as a replaceable coding control plane and a useful human interface.
+
+## 3. Logical system layers
+
+### 3.1 User interfaces
+- Hermes conversation: initial primary conversational interface candidate.
+- Web dashboard: future unified task/agent/workspace control surface.
+- Mobile/phone: future remote access, notifications, approvals, voice.
+- Coding manager UIs: T3, Paradev, OpenHands Canvas remain useful specialized interfaces.
+
+Interfaces should call CAIPCC APIs rather than independently becoming sources of task truth.
+
+### 3.2 Chief-of-staff / assistant layer
+The primary assistant receives the user's requests, maintains conversational continuity, identifies intent, asks clarifying questions, proposes plans, delegates tasks, follows up, and reports results.
+
+It should not treat a vague request as a complete specification. For substantial work, it should help produce a structured brief containing:
+- Desired outcome and purpose.
+- Users/stakeholders.
+- Scope and non-scope.
+- Requirements and constraints.
+- Existing systems/references.
+- Acceptance criteria and verification.
+- Risks, dependencies, and unknowns.
+- Permission level and actions requiring approval.
+
+### 3.3 CAIPCC control plane
+Custom services:
+- API gateway and authentication.
+- Workspace and membership service.
+- Agent registry and capability router.
+- Task and execution lifecycle service.
+- Workflow/delegation coordinator.
+- Policy/approval service.
+- Context and memory broker.
+- Artifact and event index.
+- Notification/escalation service.
+
+Build as a modular monolith initially, not a distributed microservice fleet.
+
+### 3.4 Execution layer
+Candidate systems:
+- T3 Code: coding-agent manager/control surface.
+- Paradev: coding-agent manager and cloud workspace execution environment.
+- OpenHands: programmable coding agent framework and Agent Server; optional isolated execution engine.
+- Codex: coding harness; SDK and App Server enable direct programmatic integration.
+- Claude Code: coding harness with subagents, hooks, and other agent workflows.
+- Hermes: general assistant/agent candidate and potential coding/research agent.
+- Other CLI/MCP agents as future adapters.
+
+### 3.5 Knowledge and storage
+- PostgreSQL: authoritative operational database.
+- Markdown/Obsidian: inspectable human knowledge network.
+- Agent memory: agent-specific continuity/skills, not system-of-record.
+- Artifact storage: source outputs, reports, documents, logs, and generated files.
+- pgvector: optional later semantic retrieval.
+- Search/indexing layer: later, if knowledge volume warrants it.
+
+### 3.6 Integrations
+MCP, REST APIs, SDKs, browser automation, GitHub, messaging, calendar, and other connected services. Integration permissions must be scoped by workspace and action.
+
+### 3.7 Infrastructure
+- MacBook Air M4: local development, interaction, local tools, and local execution when useful.
+- Cloud workspaces/VPS: persistent remote execution and always-on services.
+- Docker: reproducible development and isolated execution.
+- Tailscale/private networking: secure machine connectivity.
+- GitHub: source control, issue tracking, CI, and backups.
+
+## 4. Workspaces and domain boundaries
+
+Initial workspaces:
+1. Personal.
+2. University.
+3. ZND/Imerion.
+4. CAIPCC Development.
+5. Additional independent projects as needed.
+
+Each workspace has members, agent allowlists, data references, repositories, instructions, secrets policy, and action permissions.
+
+A unified interface does not mean shared access to everything. Context must be scoped. Cross-workspace tasks require explicit context references and authorization.
+
+## 5. Agent roles and registry
+
+Potential roles:
+- Chief of Staff / Primary Assistant.
+- Learning Tutor.
+- Research Analyst.
+- Software Architect / Technical Lead.
+- Developer.
+- Code Reviewer / QA.
+- Operations Coordinator.
+- Content/Media Assistant.
+- Browser/Integration Operator.
+- Personal Administration Assistant.
+
+These are capability profiles, not necessarily distinct models or permanently running bots.
+
+Each agent registry entry should define:
+- Stable ID and display name.
+- Provider and runtime.
+- Adapter type and connection reference.
+- Capabilities and supported task types.
+- Supported workspaces.
+- Permission ceiling.
+- Execution locations (local/cloud/container).
+- Model/configuration reference.
+- Availability and health.
+- Cost/budget policy.
+- Version and last validation date.
+
+The router chooses based on capabilities, workspace authorization, availability, latency, cost, and task needs—not merely the agent's name.
+
+## 6. Task specification and quality gate
+
+Avoid vague "do everything" prompts. A task may start as a conversational request, but substantial work should be refined before dispatch.
+
+Task brief fields:
+- Goal / desired outcome.
+- Background and rationale.
+- Scope and explicit non-goals.
+- Deliverables.
+- Functional and non-functional requirements.
+- Constraints and dependencies.
+- Context references.
+- Acceptance criteria.
+- Verification plan.
+- Risks and assumptions.
+- Assigned role/capability.
+- Deadline/priority.
+- Permission level.
+- Approval gates.
+
+If key details are missing, the chief-of-staff assistant should ask focused questions or propose a draft brief for confirmation. Low-risk exploratory tasks can proceed with declared assumptions. High-impact tasks require explicit specification and approval.
+
+## 7. Task lifecycle
+
+Suggested states:
+- `draft`
+- `needs_clarification`
+- `ready`
+- `queued`
+- `assigned`
+- `running`
+- `blocked`
+- `waiting_approval`
+- `waiting_user`
+- `completed`
+- `failed`
+- `cancelled`
+
+Tasks can have child tasks and dependencies. Execution attempts are separate records; retries must not erase prior attempts.
+
+Example workflow:
+1. User request enters through assistant/interface.
+2. Assistant structures the task and asks clarifying questions if needed.
+3. CAIPCC validates workspace, scope, capabilities, and permissions.
+4. Task is stored as authoritative record.
+5. Router selects an agent/runtime/location.
+6. Adapter dispatches task.
+7. Normalized events update task/execution records.
+8. Approval or user-input requests pause execution.
+9. Result is collected, verified against acceptance criteria, and stored.
+10. Assistant reports outcome, evidence, and unresolved issues.
+
+## 8. Data model (initial relational design)
+
+Core tables:
+- `users`
+- `workspaces`
+- `workspace_memberships`
+- `agents`
+- `agent_capabilities` (or normalized capability JSON initially)
+- `tasks`
+- `task_dependencies`
+- `executions`
+- `task_events`
+- `approvals`
+- `artifacts`
+- `context_sources`
+- `policies`
+- `audit_logs`
+- `notifications`
+
+Important fields:
+- UUID primary keys.
+- UTC timestamps.
+- Foreign keys for relationships.
+- JSONB for flexible metadata only where justified.
+- Secret references rather than raw credentials.
+- Provider-native session/thread IDs stored as external references.
+- Immutable or append-only audit/event history where feasible.
+
+Example task fields:
+`id, workspace_id, parent_task_id, title, objective, brief, status, priority, requested_by, assigned_agent_id, permission_level, context_refs, acceptance_criteria, created_at, updated_at, completed_at`.
+
+Execution fields:
+`id, task_id, agent_id, runtime, location, external_session_id, status, started_at, ended_at, error, result_ref`.
+
+## 9. API and event contracts
+
+Initial API: Python + FastAPI, versioned under `/api/v1`.
+
+Candidate endpoints:
+- `POST /tasks`
+- `GET /tasks`
+- `GET /tasks/{id}`
+- `POST /tasks/{id}/clarify`
+- `POST /tasks/{id}/dispatch`
+- `POST /tasks/{id}/cancel`
+- `POST /tasks/{id}/retry`
+- `GET /tasks/{id}/events`
+- `GET /agents`
+- `POST /agents`
+- `GET /workspaces`
+- `POST /approvals/{id}/approve`
+- `POST /approvals/{id}/reject`
+
+Normalize events such as:
+- `execution.started`
+- `execution.progress`
+- `execution.output`
+- `execution.blocked`
+- `approval.requested`
+- `user_input.requested`
+- `artifact.created`
+- `execution.completed`
+- `execution.failed`
+- `execution.cancelled`
+
+Use REST for commands and queries initially. Add WebSockets/SSE for live updates when needed. MCP is a tool/capability protocol, not the database or task scheduler.
+
+## 10. Agent adapter contract
+
+Define a provider-neutral interface. Conceptual methods:
+- `health_check()`
+- `capabilities()`
+- `start_task(task, context, policy)`
+- `get_status(execution_id)`
+- `stream_events(execution_id)`
+- `send_message(execution_id, message)`
+- `request_cancel(execution_id)`
+- `collect_result(execution_id)`
+
+Adapters translate CAIPCC task envelopes to native provider protocols. A runtime may support only a subset. Capabilities must be explicit.
+
+Candidate integration paths:
+- Codex SDK for bounded programmatic coding jobs.
+- Codex App Server for richer session lifecycle, approvals, streaming, and custom-client integration.
+- T3 MCP for managing coding projects/threads through T3.
+- Paradev CLI/MCP and cloud workspace features, subject to validation of external dispatch and status control.
+- OpenHands Agent Server/SDK for API-oriented agent execution.
+- Claude Code CLI/hooks or other supported documented interface.
+- Hermes through its supported tools/API/MCP or messaging interfaces, to be investigated.
+
+Do not assume all products expose equivalent control. Prototype each adapter and record unsupported operations.
+
+## 11. Execution locations and cloud strategy
+
+Execution location should be an attribute of the task/agent:
+- Local Mac.
+- Remote cloud workspace.
+- VPS/container.
+- External managed service.
+
+Paradev Cloud Workspaces are especially relevant: they run in cloud sandboxes, keep agents working when the laptop is closed, and can be accessed from desktop/mobile. Each workspace has its own cloud machine and Git branch/worktree. Current documentation describes machine sizes up to 8 vCPU and 16 GB, subject to plan and usage limits.
+
+This removes the Mac as the execution host/bottleneck for those tasks, but does not remove all bottlenecks:
+- Cloud compute size and concurrency.
+- Subscription/usage limits and billing.
+- Model/provider rate limits.
+- Repository setup and build times.
+- Network and external service availability.
+- Credential and permission restrictions.
+- Human review and merge/deploy gates.
+
+Cloud workspaces are a coding execution option, not a replacement for the whole CAIPCC control plane. Validate how CAIPCC can create, observe, resume, and cancel Paradev workspaces before relying on them for autonomous dispatch.
+
+## 12. Permissions and autonomy
+
+Suggested risk levels:
+- Level 0 Observe: read authorized information.
+- Level 1 Prepare: draft and propose changes.
+- Level 2 Execute: modify scoped workspaces, run tests, create branches/PRs.
+- Level 3 Commit/External: publish, deploy, send external messages, spend, alter production or critical settings.
+
+The policy engine must enforce permissions outside the model. Agent instructions are not a security boundary.
+
+Checks include workspace membership, agent allowlist, capability, resource, action type, task-level authority, budget, and approval state.
+
+Controls:
+- Explicit allowlists.
+- Least privilege.
+- Isolated workspaces/containers.
+- Timeouts and retry limits.
+- Token/tool/compute budgets.
+- Secret manager or protected credential broker.
+- Audit events.
+- Cancellation and emergency stop.
+- Credential revocation.
+- Human approval for irreversible/high-impact actions.
+
+Long-term crisis automation must use pre-defined playbooks, limited action scopes, escalation trees, and time-bounded authority. Do not give an agent broad discretionary authority over financial, legal, public, safety-critical, or third-party-impacting actions.
+
+## 13. Memory and knowledge architecture
+
+Four distinct memory domains:
+1. Personal memory: durable preferences and context.
+2. Workspace knowledge: domain/project documents and notes.
+3. Agent memory: skills, procedures, and agent-specific continuity.
+4. Operational records: tasks, execution events, approvals, decisions, owners, and status.
+
+Storage roles:
+- PostgreSQL: authoritative structured records.
+- Obsidian/Markdown: human-readable linked knowledge.
+- Hermes memory: conversational continuity, not source of truth.
+- Agent memory: scoped procedures and reusable context.
+- Artifact store: files and outputs.
+- pgvector: optional later semantic retrieval.
+
+Potential Obsidian graph:
+- Projects link to goals, people, decisions, systems, tasks, SOPs, and research.
+- Decision records link to alternatives, rationale, and consequences.
+- Notes include workspace metadata and access classification.
+- Agents can propose updates, but sensitive or canonical knowledge may require review.
+- Operational state should be pulled from PostgreSQL, not manually duplicated in prose.
+
+Retrieval must enforce permissions before content is supplied to an agent. Semantic similarity does not grant authorization.
+
+## 14. Chief of Staff and specialist workflows
+
+The chief-of-staff role should:
+- Understand goals and active commitments.
+- Maintain a prioritized view of tasks.
+- Break down large objectives into bounded work.
+- Route tasks to specialists.
+- Track dependencies and blockers.
+- Request missing information.
+- Escalate decisions that need the user.
+- Provide concise status and decision briefs.
+
+It should not manufacture requirements or silently decide important tradeoffs. It should preserve the user's intent and ask when ambiguity materially affects the outcome.
+
+Learning workflows should optimize for understanding, practice, and feedback—not only answer generation. Operations workflows should use structured records, clear owners, due dates, and status. Development workflows should require specs, tests, and review.
+
+## 15. Voice, mobile, notifications, and escalation
+
+Future capabilities:
+- Speech-to-text and text-to-speech interface.
+- Mobile chat/command surface.
+- Push notifications for task updates.
+- Approval prompts from phone.
+- Optional phone-call escalation for critical events.
+- User-defined quiet hours and severity thresholds.
+
+Treat voice as an interface to the same policy-controlled system, not a separate privileged path. Verify identity for sensitive commands. Require confirmation for consequential actions. Phone-call escalation requires explicit opt-in, allowlists, rate limits, and an auditable trigger policy.
+
+## 16. Technology choices
+
+### MVP
+- Python 3.x.
+- FastAPI.
+- Pydantic.
+- PostgreSQL.
+- SQLAlchemy + Alembic.
+- pytest.
+- Docker Compose.
+- Git/GitHub.
+- One execution adapter.
+- Structured logging.
+
+### Add when justified
+- Redis/background queue: when asynchronous concurrency and worker isolation require it.
+- LangGraph: for complex stateful workflows with checkpoints, branching, and resumable approval interrupts.
+- n8n: deterministic scheduled/event-driven integrations.
+- pgvector: semantic retrieval after a curated knowledge base exists.
+- Langfuse: tracing/evaluation when agent volume warrants it.
+- React/TypeScript dashboard: after API/task lifecycle stabilizes.
+- Tailscale/VPS: when always-on remote deployment is needed.
+
+Start as a modular monolith. Avoid Kubernetes and premature microservices.
+
+## 17. Repository structure (proposed)
+
+```text
+caipcc/
+  apps/
+    api/
+    dashboard/                 # later
+  core/
+    tasks/
+    agents/
+    orchestration/
+    policies/
+    workspaces/
+    memory/
+    artifacts/
+    notifications/
+  adapters/
+    codex/
+    t3/
+    paradev/
+    openhands/
+    claude_code/
+    hermes/
+    github/
+    browser/
+  infrastructure/
+    docker/
+    database/
+    deployment/
+  tests/
+    unit/
+    integration/
+    security/
+  docs/
+    PROJECT_CHARTER.md
+    ARCHITECTURE.md
+    DECISIONS_AND_OPEN_QUESTIONS.md
+    ROADMAP_AND_EXPERIMENTS.md
+```
+
+## 18. Acceptance criteria for first useful MVP
+
+1. Create and authorize a workspace.
+2. Register an agent and declared capabilities.
+3. Create a structured task through the API.
+4. Dispatch to one real execution adapter.
+5. Receive progress and terminal events.
+6. Store execution attempts and results durably.
+7. Enforce workspace and capability authorization.
+8. Pause for a restricted action approval.
+9. Cancel and retry safely.
+10. Retrieve task state after a process restart.
+11. Allow Hermes or another assistant to submit and inspect tasks.
+12. Keep the system's task records usable if an external manager is unavailable.
+
+## 19. Open design constraint
+
+The exact boundary between manager-mediated execution and direct runtime execution remains open. The target is not to choose one permanent coding manager. Start with the lowest-friction reliable adapter, then add direct SDK/API execution where it improves control, recovery, or cloud operation.
