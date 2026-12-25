@@ -354,3 +354,22 @@ Scoring:
 - Token use and retry frequency.
 
 Keep pure model tests separate from native agent-harness tests (Codex versus Claude Code). Consumer subscriptions are a separate Stage 5 decision; API usage is separately billed and should be budgeted independently.
+
+
+## 23. Stage 5 — consumer subscription bake-off
+
+Compare ChatGPT Plus ($20/month) with Claude Pro ($20/month; $200/year annual option). The user's subscription is for direct personal work; CAIPCC API/model usage is separately budgeted.
+
+Compare:
+- Everyday learning and tutoring.
+- Long-term brainstorming/project continuity.
+- Research and source verification.
+- Writing and document/file workflows.
+- Coding agent experience (Codex versus Claude Code).
+- Desktop integration and number of separate surfaces.
+- Usage limits, reset windows, and actual exhaustion frequency.
+- Speed, output quality, reliability, and overall workflow friction.
+
+Current provisional recommendation: ChatGPT Plus narrowly for broad daily usage and its integrated Chat/Work + Codex + Codex Cloud ecosystem; Claude Pro if coding-agent work and Claude Code/Opus access become the dominant priority. This is reversible and must be validated through a short real-task trial.
+
+Do not upgrade to high-tier Pro/Max/Ultra plans until actual usage demonstrates the need. Do not treat consumer subscription usage as the production API budget for CAIPCC.
