@@ -261,3 +261,24 @@ Every roadmap decision and experiment must be evaluated against these nine princ
 7. **Persistent institutional knowledge.** Lessons, decisions, procedures, and mission history should accumulate.
 8. **Human oversight where it matters.** Financial commitments, public communications, deployments, and other consequential actions need appropriate authorization.
 9. **Adaptability.** The system should be able to propose new mission structures when existing templates don't fit.
+
+
+## 19. Stage 1 — development management research findings
+
+Documentation-based preliminary assessment:
+- T3 Code has become a stronger candidate than earlier notes suggested: current docs describe delegated cross-provider agents, isolated worktrees, MCP external control, permission modes, and checkpointed TypeScript workflows. Workflows are currently a Labs feature. For unattended use, the host must remain online; macOS service behavior stops at logout, while Linux can run as a systemd service.
+- OpenHands is especially relevant as a programmable execution foundation: Agent Canvas is its UI, the Software Agent SDK defines agent behavior, and Agent Server exposes conversations/execution/workspaces over REST and WebSocket. It supports local, Docker, VM, Cloud, and Enterprise deployment patterns.
+- Paradev is especially relevant as a parallel development manager and remote workspace platform. Its MCP and CLI can manage tasks, workspaces, agents, and terminals. Cloud workspaces continue when the Mac is closed. Its TypeScript SDK is currently early alpha, and its API keys are broad organization-level credentials.
+
+Current hypothesis, not final decision:
+- Investigate OpenHands first for direct programmable execution.
+- Investigate Paradev first for managed parallel coding workspaces and cloud execution.
+- Keep T3 in the running as a coding cockpit and manager-mediated workflow layer.
+- Do not make any of these the universal CAIPCC command structure. Do not integrate all three unless a real workflow demonstrates the need.
+
+Official documentation reviewed:
+- T3: https://t3.codes/docs/subagents ; https://t3.codes/docs/workflows ; https://t3.codes/docs/outside-agents ; https://t3.codes/docs/background-service ; https://t3.codes/docs/permission-modes
+- OpenHands: https://docs.openhands.dev/overview/introduction ; https://docs.openhands.dev/openhands/usage/agent-canvas/overview ; https://docs.openhands.dev/sdk/arch/agent-server ; https://docs.openhands.dev/sdk/guides/agent-server/docker-sandbox
+- Paradev: https://docs.paradev.com/ ; https://docs.paradev.com/mcp-server ; https://docs.paradev.com/agent-integration ; https://docs.paradev.com/cloud-workspaces ; https://docs.paradev.com/orchestration ; https://docs.paradev.com/sdk/getting-started
+
+The practical bake-off must test parallel isolation, outside control, event/progress visibility, follow-up messages, pause/resume/cancel, crash recovery, unattended cloud operation, permissions, artifact/PR collection, cost, and operational burden. Documentation alone is insufficient to select a winner.
