@@ -282,3 +282,29 @@ Official documentation reviewed:
 - Paradev: https://docs.paradev.com/ ; https://docs.paradev.com/mcp-server ; https://docs.paradev.com/agent-integration ; https://docs.paradev.com/cloud-workspaces ; https://docs.paradev.com/orchestration ; https://docs.paradev.com/sdk/getting-started
 
 The practical bake-off must test parallel isolation, outside control, event/progress visibility, follow-up messages, pause/resume/cancel, crash recovery, unattended cloud operation, permissions, artifact/PR collection, cost, and operational burden. Documentation alone is insufficient to select a winner.
+
+
+## 20. Stage 2 — direct execution adapter evaluation
+
+Compare Codex App Server, Codex SDK, and OpenHands SDK/Agent Server.
+
+Test dimensions:
+- Start/continue/resume/fork semantics.
+- Progress/event streaming and normalization.
+- Follow-up steering while a task is running.
+- Interrupt and cancellation behavior.
+- Approval request/response integration.
+- Sandbox and workspace permissions.
+- Persistence across process and host restarts.
+- Local versus remote/always-on execution.
+- Provider/model flexibility.
+- Artifact and diff collection.
+- Credential handling and security.
+- Implementation complexity in the planned Python CAIPCC backend.
+
+Provisional experiment order:
+1. Codex Python SDK for a bounded task.
+2. Codex App Server for interactive lifecycle/approval integration.
+3. OpenHands Agent Server for a provider-flexible isolated execution backend.
+
+Do not treat the experiment order as a final technology selection. The adapter contract must remain provider-neutral.
