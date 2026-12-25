@@ -593,3 +593,68 @@ Official docs reviewed:
 8. Restart the gateway mid-run and inspect interruption/unknown recovery.
 9. Verify Hermes memory/session state is separate from CAIPCC institutional records.
 10. Test provider/model switching without changing mission records or Command HQ.
+
+
+## 17. Stage 4 research notes — OpenAI versus Anthropic models by role — 2026-12-25
+
+Documentation and independent-benchmark assessment; no CAIPCC-specific model bake-off has been run.
+
+### Current candidate tiers
+
+| Tier | OpenAI | Anthropic |
+|---|---|---|
+| Flagship | GPT-6.3 Astra — $8/$40 per MTok | Claude Opus 5.6 — $4/$20 per MTok |
+| Highest long-horizon tier | GPT-6.3 Astra | Claude Fable 5.2 — $8/$40 per MTok |
+| General purpose | GPT-6.2 Sol — $2/$10 | Claude Sonnet 5.6 — $2/$10 |
+| High volume | GPT-6 Luna — $0.10/$0.50 base | Claude Haiku 5.5 — $0.10/$0.50 up to 100K input |
+
+All listed current candidates have roughly 1M context and 128K max output. Haiku's rate increases substantially above 100K input. OpenAI's long-context pricing tiers should also be checked before large-context workloads.
+
+Official docs:
+- https://developers.openai.com/api/docs/models
+- https://developers.openai.com/api/docs/pricing
+- https://platform.claude.com/docs/en/models/overview
+- https://platform.claude.com/docs/en/about-claude/pricing
+
+### Preliminary role hypotheses
+
+- **Chief of Staff:** Sonnet 5.6 or GPT-6.2 Sol for ordinary collaboration and planning; escalate to Opus 5.6 or GPT-6.3 Astra for difficult mission design, ambiguity, or consequential analysis. Fable 5.2 is an additional candidate for long-horizon/high-complexity tasks.
+- **Development lead:** Opus 5.6 and GPT-6.3 Astra are leading candidates. Sonnet 5.6 and GPT-6.2 Sol are candidates for routine coding and smaller work orders.
+- **Research:** Opus 5.6 and Astra for difficult source-heavy synthesis; Sonnet/Sol for routine research.
+- **Tutor:** Sonnet 5.6 and GPT-6.2 Sol. Must be judged on teaching quality, diagnosis of misconceptions, Socratic practice, and retention—not generic benchmark rank.
+- **Independent reviewer:** consider a model from the other provider than the implementer, but rely first on deterministic tests, static analysis, type checking, and security scanning.
+- **Routine subagents:** Haiku 5.5 and GPT-6 Luna for bounded classification, extraction, summaries, and mechanical tasks, once quality is validated.
+- **Visual/computer-use roles:** evaluate GPT-6.1 Terra/Astra and Claude Opus/Sonnet against the actual UI workflow.
+
+These are test candidates, not fixed assignments. A model router should select by role, mission risk, capability, budget, provider health, and measured task performance.
+
+### Benchmark signal
+
+Artificial Analysis' current direct comparisons show:
+- Opus 5.6 Max scores 65 versus GPT-6.3 Astra Max at 61 on the Intelligence Index.
+- Sonnet 5.6 Max scores 59 versus GPT-6.2 Sol Max at 54.
+- On the same benchmark suite, Claude's cost per completed benchmark task is materially higher at maximum effort: Opus $11.54 versus Astra $8.71; Sonnet $7.96 versus Sol $1.14. Time per task also differs.
+
+Interpretation: Claude's latest models are very competitive on capability, but higher output-token consumption and latency can make real task cost differ substantially from the identical or lower token price. Benchmark results are not a substitute for our own mission-specific tests.
+
+Independent comparison pages:
+- https://artificialanalysis.ai/models/comparisons/
+- https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-gpt-6-2-sol
+
+### Tool ecosystem
+
+OpenAI Responses API supports function calling, remote MCP, web search, file search, computer use, code execution, shell, skills, and tool search. GPT-6.3 Astra and GPT-6.2 Sol require Responses API for tool calling.
+
+Anthropic Messages API supports client-defined tools and server tools such as web search, web fetch, code execution, and tool search, plus MCP and structured outputs. Claude Managed Agents is a separate managed agent product, not simply a model capability.
+
+Official docs:
+- https://developers.openai.com/api/docs/guides/tools
+- https://developers.openai.com/api/docs/guides/function-calling
+- https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+- https://platform.claude.com/docs/en/agents-and-tools/mcp-connector
+
+### Current architecture position
+
+Do not select one provider as the universal model. Hermes and CAIPCC should support multiple providers. CAIPCC owns stable role definitions and mission state; the model router resolves a role to a provider/model profile. Provider changes must not alter mission identity, template, permissions, or history.
+
+Keep model quality, API tool ecosystem, coding harness, and consumer subscription as separate evaluation dimensions. The next consumer-subscription comparison is Stage 5 and must not be conflated with API pricing.
