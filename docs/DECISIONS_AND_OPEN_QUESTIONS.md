@@ -458,3 +458,70 @@ Use the same nontrivial but bounded repository task in each platform:
 12. Record setup time, reliability, usability, concurrency, cost, and integration effort.
 
 Do not call a product the winner until the actual test has been run.
+
+
+## 15. Stage 2 research notes — direct execution interfaces — 2026-12-25
+
+Documentation-based assessment; no hands-on bake-off has been performed yet.
+
+### Codex App Server
+**Role:** lower-level interactive integration protocol for a custom client/application.
+
+Confirmed capabilities include thread start/resume/fork/read/list, turn start/steer/interrupt, streamed item and progress events, command/file-change/permission approval requests, and tool interactions. The default transport is stdio; Unix sockets are supported. WebSocket transport is documented as experimental/unsupported, and remote exposure requires authentication and TLS.
+
+**Strength:** most complete Codex-specific interface for a future Command HQ that needs live progress, interactive control, and approval prompts.
+
+**Caveat:** it is a Codex runtime hosted on a machine, not a managed cloud workspace. CAIPCC must host and supervise the process and its environment. It is more work to integrate than the SDK.
+
+### Codex SDK
+**Role:** higher-level programmatic interface for starting, continuing, and resuming Codex threads in application code.
+
+The TypeScript SDK provides a simple thread-oriented interface. The Python SDK controls the local App Server over JSON-RPC and is documented as a stable release. The SDK supports model, working-directory, and sandbox configuration. Use `codex exec` for simple noninteractive CI/script jobs with JSONL progress output and explicit sandbox settings.
+
+**Strength:** likely the lowest-friction first Codex adapter for a Python CAIPCC backend and bounded coding tasks.
+
+**Caveat:** the SDK is intentionally simpler than the App Server protocol. If Command HQ needs direct event handling, approval orchestration, live steering, and richer session controls, the App Server is the more appropriate interface.
+
+### OpenHands SDK / Agent Server
+**Role:** provider-flexible programmable agent and workspace execution platform.
+
+The SDK defines agents, LLMs, tools, conversations, workspaces, events, and security policies. Agent Server exposes remote execution through REST/WebSocket. It can run locally, in Docker, on a VM, or through managed Cloud/Enterprise infrastructure. Agent Canvas is a UI client that connects to backends. OpenHands can also launch external ACP agents such as Codex and Claude Code.
+
+**Strength:** best candidate here for a provider-flexible execution environment and isolated workspace abstraction.
+
+**Caveat:** more operational complexity than a direct Codex SDK integration. Conversation history persistence and execution runtime availability are separate; the runtime may expire or become unavailable while history remains.
+
+### Preliminary integration order
+
+- Keep a provider-neutral CAIPCC adapter contract.
+- Prototype the Python Codex SDK for a bounded first task if using Codex.
+- Add Codex App Server when rich interactive Command HQ control is needed.
+- Evaluate OpenHands as a separate provider-flexible execution backend, not merely as another UI.
+- Reserve `codex exec` for simple noninteractive jobs.
+
+This does not select OpenAI as the only provider. It selects a sensible experiment order based on the current Python backend direction and integration complexity.
+
+Official documentation reviewed:
+- https://learn.chatgpt.com/docs/app-server
+- https://learn.chatgpt.com/docs/codex-sdk
+- https://learn.chatgpt.com/docs/non-interactive-mode
+- https://developers.openai.com/blog/codex-as-a-platform
+- https://docs.openhands.dev/overview/introduction
+- https://docs.openhands.dev/openhands/usage/agent-canvas/overview
+- https://docs.openhands.dev/sdk/arch/agent-server
+- https://docs.openhands.dev/sdk/arch/conversation
+- https://docs.openhands.dev/sdk/guides/agent-server/docker-sandbox
+- https://docs.openhands.dev/sdk/guides/agent-server/public-key-auth
+
+### Required hands-on tests
+
+1. Start a task, capture its external execution ID, and persist it in CAIPCC.
+2. Stream progress and normalize events into CAIPCC's event model.
+3. Send a follow-up while work is active.
+4. Interrupt/cancel, then resume or fork as appropriate.
+5. Trigger a command/file permission request and route it through a CAIPCC approval record.
+6. Verify workspace boundaries and secret isolation.
+7. Restart the CAIPCC process and execution backend; verify what resumes automatically and what requires recovery.
+8. Test a long-running task on a remote always-on host.
+9. Collect diffs, test results, logs, and final artifacts.
+10. Compare setup complexity, reliability, provider flexibility, and cost.
