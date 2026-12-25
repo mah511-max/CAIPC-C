@@ -308,3 +308,19 @@ Provisional experiment order:
 3. OpenHands Agent Server for a provider-flexible isolated execution backend.
 
 Do not treat the experiment order as a final technology selection. The adapter contract must remain provider-neutral.
+
+
+## 21. Stage 3 — Chief of Staff runtime evaluation
+
+Prototype Hermes as a replaceable Chief of Staff runtime behind CAIPCC, rather than immediately building a full custom agent loop.
+
+Acceptance tests:
+- Command HQ can submit a user request to the Chief of Staff and receive streamed progress.
+- The Chief of Staff can use a narrow CAIPCC tool interface to read workspace context, draft a mission, and propose a formation/template.
+- CAIPCC—not Hermes—validates workspace permissions and records mission/task/approval state.
+- The user can steer, interrupt, and approve from the Command HQ interface.
+- The system can resume or reconcile after a gateway restart.
+- Hermes has no broad host access; execution is isolated and toolsets are restricted.
+- Hermes session/memory storage can be rebuilt or replaced without losing CAIPCC's institutional knowledge.
+
+Compare Hermes with a thin custom runtime only after this prototype reveals concrete gaps. Do not build a complete custom agent harness unless the required capabilities cannot be achieved safely and reliably with an existing runtime.
