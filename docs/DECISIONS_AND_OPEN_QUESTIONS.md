@@ -658,3 +658,74 @@ Official docs:
 Do not select one provider as the universal model. Hermes and CAIPCC should support multiple providers. CAIPCC owns stable role definitions and mission state; the model router resolves a role to a provider/model profile. Provider changes must not alter mission identity, template, permissions, or history.
 
 Keep model quality, API tool ecosystem, coding harness, and consumer subscription as separate evaluation dimensions. The next consumer-subscription comparison is Stage 5 and must not be conflated with API pricing.
+
+
+## 18. Stage 5 research notes — consumer subscription comparison — 2026-12-25
+
+This decision is separate from CAIPCC's API/model-provider architecture. The subscription is for the user's everyday work and direct access to coding agents; it does not determine which provider CAIPCC will use.
+
+### ChatGPT Plus — $20/month
+Includes expanded ChatGPT model/tool access, Chat and Work capabilities, voice, image generation, file uploads/analysis, deep research where available, and Codex. Codex Cloud is available to eligible Plus accounts. ChatGPT Plus API usage is billed separately.
+
+Usage:
+- ChatGPT and Codex share one allowance as the new experience rolls out to Plus.
+- Current published limits include both five-hour and weekly periods.
+- Higher reasoning, advanced models, Voice, image generation, and Codex consume allowance.
+- Text chats on Instant are unlimited (subject to safeguards) and do not consume the shared allowance.
+- Eligible users can buy credits for additional supported tasks.
+
+The desktop experience brings Chat and Work together in the ChatGPT experience; Codex remains a separate desktop view with separate history. Codex is included across ChatGPT plans, including Free, but Codex Cloud is not included on Free/Go.
+
+Official docs:
+- https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus
+- https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
+- https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits
+- https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt
+- https://help.openai.com/en/articles/20001276-moving-to-the-new-chatgpt-desktop-app
+
+### Claude Pro — $20/month (or $200 annually)
+Includes Claude chat on web/desktop/mobile, Projects, Research, connectors, artifacts and document tools, scheduled handoffs, and Claude Code. Claude Code is available in the Claude desktop app's Code tab as well as terminal and IDE integrations. Claude Pro API usage through Claude Console is billed separately.
+
+Usage:
+- Pro has a five-hour session limit and a weekly limit across models.
+- Usage depends on prompt length, attachments, conversation length, model, and feature; there is no fixed message count.
+- Pro includes Opus, Sonnet, and Haiku access; Fable is usage-credit based.
+- Max is $100/month with 5x Pro usage and $100 monthly API credits.
+- Ultra is $200/month with 10x weekly Pro usage, no five-hour limit for verified accounts, and $200 monthly API credits.
+
+Official docs:
+- https://claude.com/pricing
+- https://support.claude.com/en/articles/8325606-what-is-the-pro-plan
+- https://support.claude.com/en/articles/14554922-claude-code-user-faq
+- https://support.claude.com/en/articles/11049741-what-is-the-max-plan
+- https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan
+
+### Important distinctions
+
+- ChatGPT Plus and Claude Pro are similarly priced at $20/month.
+- Both include a coding agent, but the interfaces differ: Codex is a separate desktop view in ChatGPT; Claude Code is built into the Claude desktop app's Code tab.
+- Both have usage limits shared across conversational and coding activity. Exact allowances are not directly comparable and depend on task/model usage.
+- ChatGPT Plus has unlimited Instant text chats after the shared advanced usage allowance is exhausted, subject to safeguards.
+- Claude Pro includes Opus and Claude Code; Fable is usage-credit based. Max/Ultra add monthly Claude API credits, but Pro does not.
+- Neither Plus nor Pro provides ordinary API usage as part of the $20 subscription. API usage is a separate billing path. Claude Max/Ultra's credits are a separate plan benefit.
+- Consumer subscriptions must not be used as the assumed billing foundation for unattended CAIPCC services. CAIPCC should have explicit API budgets, spend caps, and provider credentials.
+
+### Provisional recommendation
+
+For a single subscription covering broad everyday use (learning, research, brainstorming, writing, files, voice, and coding), **ChatGPT Plus is the provisional first choice**, narrowly, because of its broad integrated Chat/Work experience, Codex inclusion, Codex Cloud eligibility, and unlimited Instant text chats after shared advanced usage limits.
+
+**Claude Pro is a very strong alternative** if the user's primary priority becomes coding-agent work and direct access to Claude Code/Opus in one desktop application. Current independent model benchmarks favor Opus 5.6 and Sonnet 5.6 on several composite and agentic evaluations, but task-level cost and latency can differ materially. The subscription should be selected by actual workflow value, not a single model leaderboard.
+
+Do not upgrade to ChatGPT Pro 100/200/500, Claude Max, or Ultra until the user repeatedly encounters the lower-tier usage limits. Do not buy a high-tier plan just to obtain API credits; budget API use separately.
+
+### Practical subscription bake-off
+
+Before committing long-term, compare the $20 tiers using the same real tasks:
+1. A long project-planning conversation and follow-up after several days.
+2. A Rutgers CS tutoring session that diagnoses misconceptions and teaches rather than merely giving answers.
+3. A source-heavy research task with citation checking.
+4. A CAIPCC repository task using Codex and Claude Code, with identical acceptance criteria.
+5. A document/file task and a multi-step Work/Research task.
+6. Track usage exhaustion, resets, response quality, latency, context continuity, and how often the user must switch applications.
+
+The subscription choice is reversible and should be revisited after real use. It does not lock CAIPCC into that provider.
