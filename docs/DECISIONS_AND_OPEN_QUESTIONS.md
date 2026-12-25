@@ -257,3 +257,73 @@ Sources:
 
 This validates the user's core hypothesis: remote cloud workspaces can remove the Mac as the execution host for supported coding tasks. They do not remove model/provider limits, cloud usage costs, concurrency limits, external service dependencies, or the need to verify how CAIPCC can programmatically create, inspect, resume, and cancel workspaces.
 
+
+
+## 10. Newly accepted architectural direction — 2026-12-25
+
+### D-009 — Mission-Oriented AI Command & Control
+**Status:** Accepted working concept  
+CAIPCC is a mission-oriented command-and-control environment. Its purpose is to organize, coordinate, and supervise work across domains, not merely route prompts to agents.
+
+### D-010 — One primary Command HQ
+**Status:** Accepted design direction  
+The user should normally open one primary interface that serves as Command HQ and the single point of contact with the Chief of Staff. Specialist mission views and external tools can be opened when needed, but the normal experience should not require managing many disconnected AI applications.
+
+### D-011 — Dynamic mission formations
+**Status:** Accepted design direction  
+Different mission categories may require different organizational formations and command relationships. A universal fixed hierarchy is rejected. Reconnaissance, bounded direct execution, sustained engineering, research, learning, operations, creative production, and incident response are examples of distinct patterns to investigate. The military analogy informs specialization and command thinking but does not prescribe literal military ranks or software units.
+
+### D-012 — Modular mission templates
+**Status:** Accepted design direction  
+Mission templates are reusable, configurable blueprints for roles, workflows, tools, handoffs, permissions, verification, approvals, and outputs. They can be selected, resized, combined, adapted, and proposed when needed. Formation and template are distinct: formation is the broad organizational pattern; template is the specific operational blueprint.
+
+### D-013 — Live Command HQ dashboard
+**Status:** Accepted long-term requirement  
+A live dashboard should show missions, organization/role assignments, agent activity, task dependencies, progress, blockers, approvals, alerts, resources, artifacts, and after-action knowledge. It should provide system-wide situational awareness and drill-down into specialist mission views. Build it after the underlying mission/task/event models stabilize, but preserve it as a core destination in the architecture and roadmap.
+
+### D-014 — Separation of interface, Chief of Staff runtime, and model
+**Status:** Accepted architectural separation  
+The user-facing interface, the runtime that performs Chief of Staff duties, and the model/provider are separate choices. Do not assume ChatGPT or Claude consumer apps are themselves embeddable runtimes. CAIPCC should retain a replaceable model/provider boundary. Hermes is a candidate, not a decision.
+
+### D-015 — Hybrid execution remains the direction
+**Status:** Accepted  
+Support both manager-mediated execution (e.g. through T3 or Paradev) and direct execution (e.g. Codex SDK/App Server or OpenHands). Select the path per mission/task based on required control, capabilities, cloud persistence, reliability, and cost. CAIPCC remains the system of record and policy authority.
+
+## 11. Governing principles
+
+The following nine principles are accepted and should be kept prominent in all major project documents and used to evaluate design decisions:
+
+1. **You retain ultimate authority.** The system is accountable to you, not autonomous for its own sake.
+2. **Mission-oriented organization.** Structure is determined by the objective, scale, complexity, and risk.
+3. **Right-sized teams.** Don't create unnecessary agents, managers, or workflows.
+4. **Separation of responsibilities.** Planning, execution, verification, and authorization should not automatically be the same responsibility.
+5. **Independent execution.** Missions should continue when you are unavailable, within their authorized limits.
+6. **Replaceable infrastructure.** Changing a model, harness, or provider shouldn't require redesigning the whole system.
+7. **Persistent institutional knowledge.** Lessons, decisions, procedures, and mission history should accumulate.
+8. **Human oversight where it matters.** Financial commitments, public communications, deployments, and other consequential actions need appropriate authorization.
+9. **Adaptability.** The system should be able to propose new mission structures when existing templates don't fit.
+
+These are governing constraints, not optional preferences. An implementation proposal that conflicts with them must identify the conflict and justify it.
+
+## 12. Evaluation sequence — next research track
+
+The user has agreed to proceed with a structured evaluation sequence. Keep the sequence explicit and evaluate with current documentation and practical tests, not marketing claims alone.
+
+1. **Development management:** T3 versus OpenHands versus Paradev. Compare their actual roles carefully: coding manager/interface, programmable agent runtime, cloud workspace provider, external control surface, and lifecycle management are not identical categories.
+2. **Direct coding execution:** Codex App Server versus Codex SDK versus OpenHands execution. Compare persistent interactive sessions, bounded jobs, event streaming, approvals, interruption/resume, external control, isolation, and billing.
+3. **Chief of Staff runtime:** Hermes versus a minimal custom Chief of Staff runtime. Compare autonomy, memory, tool integration, control over mission lifecycle, security boundaries, maintainability, and model/provider flexibility.
+4. **Models by role:** OpenAI versus Anthropic models for Chief of Staff/planning, tutoring, research, coding, code review, and routine lower-cost tasks. Do not assume one provider must serve every role.
+5. **Consumer subscription choice:** separately evaluate ChatGPT versus Claude subscriptions for the user's day-to-day personal use. Do not conflate consumer subscriptions with API access or CAIPCC production inference. The earlier ChatGPT-versus-Codex-only framing was incomplete; the intended comparison is OpenAI's ChatGPT/Codex ecosystem versus Anthropic's Claude/Claude Code ecosystem.
+
+For each comparison, record: current official documentation, capability evidence, limitations, pricing/usage model, API availability, integration feasibility, security implications, and a practical test plan. Keep recommendations provisional until the same realistic tasks have been tested.
+
+## 13. Open questions added
+
+- What mission categories and formation taxonomy are useful in practice, and which should remain merely examples?
+- What is the minimum schema for a versioned mission template?
+- Which template modules should be composable (research, engineering, QA, deployment preparation, communications, etc.)?
+- Which mission changes can the Chief of Staff make autonomously, and which require user approval?
+- What Command HQ dashboard views are essential for the first usable version?
+- Should Command HQ be web-first, desktop-first, or a responsive web application with mobile support?
+- Which mission events must be streamed live versus summarized?
+- How should formation/template version changes affect active missions?
