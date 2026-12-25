@@ -830,3 +830,106 @@ Use a hybrid:
 6. Keep the Chief of Staff runtime adapter replaceable. A custom runtime or another framework should be introduced only when a concrete limitation justifies it.
 
 This preserves the user's one-Command-HQ goal while avoiding premature construction of a new agent harness.
+
+
+## 26. Provider-neutral model routing and role-specific model assignments (2026-12-25)
+
+### Core principle
+
+CAIPCC must not assume one model provider is best for every role. Model selection is a runtime decision based on mission type, role, task difficulty, latency/cost budget, context needs, tool compatibility, and measured performance.
+
+The model is not the Chief of Staff. The Chief of Staff is a role defined by CAIPCC's responsibilities, context, tools, and governance. OpenAI and Anthropic models are replaceable inference providers behind the same role and task contracts.
+
+### Current candidate model tiers
+
+OpenAI's current model catalog:
+- GPT-6.3 Astra: flagship for hardest reasoning and coding; 1.05M context, 128K max output; base API rates $8 input / $40 output per million tokens.
+- GPT-6.2 Sol: general-purpose coding and agent work; 1.05M context, 128K output; $2 / $10.
+- GPT-6.1 Terra: efficient visual reasoning, computer use, and writing; 1.05M context, 128K output; $1 / $5.
+- GPT-6 Luna: high-volume focused work; 1.05M context, 128K output; $0.10 / $0.50 base rates (long-context pricing tiers apply).
+
+Anthropic's current model catalog:
+- Claude Opus 5.6: complex coding and knowledge work; 1M context, 128K output; $4 / $20.
+- Claude Fable 5.2: demanding reasoning and long-horizon agentic work; 1M context, 128K output; $8 / $40.
+- Claude Sonnet 5.6: everyday coding, agents, and knowledge work; 1M context, 128K output; $2 / $10.
+- Claude Haiku 5.5: high-volume, latency-sensitive work; 1M context, 128K output; $0.10 / $0.50 up to 100K input, higher rates above 100K.
+
+Model IDs, prices, availability, and specifications change. Recheck official model catalogs before implementation or budget decisions.
+
+Official docs:
+- https://developers.openai.com/api/docs/models
+- https://developers.openai.com/api/docs/pricing
+- https://platform.claude.com/docs/en/models/overview
+- https://platform.claude.com/docs/en/about-claude/pricing
+
+### Initial role-to-model hypotheses
+
+These are candidates for evaluation, not fixed assignments:
+
+| CAIPCC role | Primary candidates | Escalation / alternate |
+|---|---|---|
+| Chief of Staff / mission planning | GPT-6.2 Sol; Claude Sonnet 5.6 | GPT-6.3 Astra; Claude Opus 5.6; Claude Fable 5.2 for hardest long-horizon work |
+| Development lead / complex engineering | Claude Opus 5.6; GPT-6.3 Astra | Sonnet 5.6; GPT-6.2 Sol |
+| Routine implementation worker | Claude Sonnet 5.6; GPT-6.2 Sol | Haiku 5.5 or GPT-6 Luna for tightly scoped changes |
+| Research lead / synthesis | Claude Opus 5.6; GPT-6.3 Astra | Sonnet 5.6; GPT-6.2 Sol |
+| Tutor / learning assistant | Claude Sonnet 5.6; GPT-6.2 Sol | Opus/Astra for unusually difficult conceptual work |
+| Independent code reviewer | Prefer a different provider from the implementation agent when useful | Use deterministic tests, linters, type checks, and security scanners as the first verification layer |
+| Routine classification / extraction / summaries | Claude Haiku 5.5; GPT-6 Luna | Sonnet/Sol when nuance or reliability demands it |
+| Visual/GUI reasoning | GPT-6.1 Terra; GPT-6.3 Astra; Claude Opus/Sonnet | Select by tested computer-use workflow and environment |
+
+The Chief of Staff should not always use the most expensive model. A practical pattern is a general-purpose model for normal collaboration and mission planning, with escalation to a flagship model for high-complexity decisions. Cheap models can handle bounded subagent tasks only after they pass role-specific accuracy tests.
+
+### Provider tool ecosystems
+
+OpenAI's Responses API supports function calling, remote MCP, web search, file search, computer use, code execution, shell, skills, and tool search. GPT-6.3 Astra and GPT-6.2 Sol require Responses API for tool calling.
+
+Anthropic's Messages API supports client-defined tools and server tools including web search, web fetch, code execution, and tool search, plus MCP and structured outputs. Claude Managed Agents is a separate managed agent product and should not be confused with the underlying model API.
+
+Both providers have sufficient tool interfaces for CAIPCC. Tool/harness support and model intelligence must be evaluated separately.
+
+Official docs:
+- https://developers.openai.com/api/docs/guides/tools
+- https://developers.openai.com/api/docs/guides/function-calling
+- https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+- https://platform.claude.com/docs/en/agents-and-tools/mcp-connector
+
+### Benchmark evidence and limitations
+
+Artificial Analysis' current release comparisons show:
+- Opus 5.6 Max: Intelligence Index 65; GPT-6.3 Astra Max: 61.
+- Sonnet 5.6 Max: 59; GPT-6.2 Sol Max: 54.
+- On its benchmark suite, cost per task was higher for Claude at the highest effort levels: Opus $11.54 vs Astra $8.71; Sonnet $7.96 vs Sol $1.14. The models also differed in time per task and token usage.
+
+These are independent benchmark measurements, not a prediction of CAIPCC's actual task costs. Benchmark suites, effort settings, token usage, and task mix matter. Per-token pricing alone is not a reliable measure of cost per completed mission.
+
+Benchmark references:
+- https://artificialanalysis.ai/models/comparisons/
+- https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-6-vs-gpt-6-2-sol
+
+### Model routing policy
+
+A future model router should select by:
+- Role and mission category.
+- Task difficulty and required reliability.
+- Need for vision, computer use, structured output, tool search, or long context.
+- Latency and cost budget.
+- Provider health, rate limits, and availability.
+- Measured task-specific performance.
+- Workspace/data policy and approved provider list.
+
+Store provider/model identifiers and reasoning settings in versioned role profiles. Keep mission records independent of those IDs so a provider can be changed without rewriting mission history. Log actual model/provider, token use, latency, tool calls, and outcome for every run.
+
+### Evaluation plan
+
+Run the same tasks through OpenAI and Anthropic with equivalent tools and execution environments:
+1. Chief of Staff: clarify an ambiguous objective, assess feasibility, identify risks, propose a formation/template, and create a staged mission plan.
+2. Learning: teach a new concept, diagnose misconceptions, and run a Socratic practice session without simply giving answers.
+3. Research: synthesize multiple primary sources, distinguish fact from inference, cite evidence, and report uncertainty.
+4. Software development: implement a bounded feature in the same repository, run tests, and explain tradeoffs.
+5. Code review: identify seeded bugs/security issues and avoid false positives.
+6. Routine subagent: classify, extract, summarize, or perform a tightly scoped change.
+7. Tool use: use CAIPCC tools correctly, respect permissions, handle failures, and recover from interrupted work.
+
+Measure correctness, instruction adherence, completeness, source quality, clarification quality, autonomy, tool-call accuracy, failure recovery, latency, token usage, and cost per accepted result. Run at multiple effort levels and compare both equal-budget and best-quality settings.
+
+Separate pure model evaluation from native harness evaluation. Codex versus Claude Code is a different comparison from GPT versus Claude model quality.
