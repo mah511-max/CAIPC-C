@@ -654,3 +654,91 @@ These principles are normative design constraints. Policy enforcement must live 
 ## 23. Updated user-facing architecture summary
 
 The intended experience is: the user opens Command HQ, discusses an objective with the Chief of Staff, and collaborates on a viable plan. The Chief of Staff recommends a mission category and formation, selects or adapts a mission template, and assembles a right-sized team. CAIPCC dispatches work through manager-mediated or direct execution adapters. The mission continues within its authority when the user is away. Command HQ shows progress, blockers, organization, approvals, and results. The user can drill into any part of the operation but remains the final authority for consequential decisions.
+
+
+## 24. Direct coding execution adapters: Codex and OpenHands — research notes (2026-12-25)
+
+The following execution interfaces have distinct responsibilities and should not be treated as interchangeable.
+
+### Codex App Server
+
+Codex App Server is the lower-level bidirectional JSON-RPC interface used by rich Codex clients. It is suited to a custom CAIPCC application that needs:
+- Thread creation, listing, reading, resumption, archiving, and branching.
+- Turn creation, progress streaming, steering, and interruption.
+- Detailed item events for agent messages, commands, file changes, and tool activity.
+- Client-handled approval requests for command execution, file changes, permission requests, and supported tool interactions.
+- Custom tools and MCP integration (some dynamic-tool features are experimental).
+- Model/provider and permission-profile discovery.
+
+The normal local transport is stdio; Unix sockets are also supported. WebSocket transport is currently documented as experimental/unsupported, and non-loopback exposure requires careful authentication and TLS configuration. The App Server is a Codex runtime hosted on a machine; it is not itself a cloud workspace service.
+
+Best role: a deeper Codex adapter for Command HQ when custom interactive control, streaming, approvals, and lifecycle management are needed.
+
+Official docs:
+- https://learn.chatgpt.com/docs/app-server
+- https://developers.openai.com/blog/codex-as-a-platform
+- https://openai.com/index/unlocking-the-codex-harness/
+
+### Codex SDK
+
+The Codex SDK is the higher-level programmatic interface for common coding workflows:
+- Start a thread and run a task.
+- Continue a thread or resume it by ID.
+- Configure model, reasoning effort, working directory, and sandbox/permissions.
+- Integrate Codex into server-side applications, CI, and automation.
+
+The TypeScript SDK provides a simple thread-oriented interface. The Python SDK controls the local Codex App Server over JSON-RPC and is documented as a stable release. The SDK is easier for bounded application jobs; it does not expose the entire App Server protocol as the primary abstraction.
+
+Use `codex exec` for simple noninteractive command-line/CI tasks that need structured JSONL events and explicit sandbox settings.
+
+Best role: likely the simplest initial Codex adapter for bounded tasks, especially if CAIPCC's first backend remains Python. Upgrade or add App Server when a richer interactive Command HQ experience justifies it.
+
+Official docs:
+- https://learn.chatgpt.com/docs/codex-sdk
+- https://learn.chatgpt.com/docs/non-interactive-mode
+- https://learn.chatgpt.com/docs/app-server
+
+### OpenHands Software Agent SDK and Agent Server
+
+OpenHands is a broader programmable execution platform:
+- The SDK defines agents, LLM connections, tools, conversations, workspaces, events, and security policies.
+- Agent Server exposes remote execution, conversations, tools, and workspaces over REST and WebSocket.
+- Agent Canvas is a client UI, not the execution engine itself.
+- Backends can be local, Docker, VM/self-hosted, or managed cloud.
+- OpenHands can run its own agent or connect external ACP agents such as Codex and Claude Code.
+
+Best role: a provider-flexible execution adapter and sandbox/workspace option when CAIPCC needs to control the runtime environment rather than simply call Codex.
+
+Risks:
+- More components and infrastructure to operate than a Codex SDK integration.
+- Must deliberately configure Docker/VM isolation, credentials, persistence, retention, and authentication.
+- OpenHands' own execution and external ACP agent execution have different credential/runtime requirements.
+- Agent Server persistence and runtime lifecycle need integration tests; retained conversation history does not guarantee the execution runtime remains available.
+
+Official docs:
+- https://docs.openhands.dev/overview/introduction
+- https://docs.openhands.dev/openhands/usage/agent-canvas/overview
+- https://docs.openhands.dev/sdk/arch/agent-server
+- https://docs.openhands.dev/sdk/arch/conversation
+- https://docs.openhands.dev/sdk/guides/agent-server/docker-sandbox
+- https://docs.openhands.dev/sdk/guides/agent-server/public-key-auth
+
+### Preliminary adapter recommendation
+
+Do not implement all three at once.
+
+1. Keep the CAIPCC adapter contract provider-neutral.
+2. For a first bounded Codex integration, prototype the Python SDK because the planned CAIPCC backend is Python and the SDK simplifies thread/task execution.
+3. Design the adapter boundary so Codex App Server can be added when Command HQ needs rich streaming, approvals, interruption, and direct interactive session control.
+4. Evaluate OpenHands as a separate provider-flexible execution backend, especially for isolated remote workspaces and non-OpenAI coding agents.
+5. Use `codex exec` only for simple one-shot or CI-style jobs where a persistent interactive session is unnecessary.
+
+This is a provisional integration order, not a commitment to OpenAI as the only model provider.
+
+### Important security and hosting constraints
+
+- The Codex App Server's local sandbox and approval settings must be configured explicitly. Never treat a model's request for approval as authorization from the user.
+- The App Server's WebSocket transport is documented as experimental/unsupported; use local stdio/Unix socket or a properly secured tunnel rather than exposing an unauthenticated listener.
+- OpenHands Agent Server should be protected with session keys or scoped short-lived JWTs as appropriate. Keep secrets out of agent prompts and workspaces.
+- Long-running tasks need an always-on execution host or managed workspace. A local Mac process is not sufficient when the user expects work to continue while logged out or away.
+- CAIPCC must own the authoritative mission/task/approval record even when an external runtime stores its own thread history.
