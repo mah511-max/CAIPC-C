@@ -327,3 +327,134 @@ For each comparison, record: current official documentation, capability evidence
 - Should Command HQ be web-first, desktop-first, or a responsive web application with mobile support?
 - Which mission events must be streamed live versus summarized?
 - How should formation/template version changes affect active missions?
+
+
+## 14. Stage 1 research notes — development management candidates — 2026-12-25
+
+This is a documentation-based preliminary assessment, not a final selection or hands-on test.
+
+### T3 Code — coding operations cockpit and workflow manager
+
+Current official documentation confirms:
+- T3 supports provider-native and T3-delegated parallel subagents. Delegated agents can use another provider/model, isolated Git worktrees, and linked machines. Child permissions cannot exceed the parent thread's permission mode.
+- T3 Workflows (currently labelled Labs) are TypeScript-defined multi-stage runs with agents, code steps, schedules, webhooks, issue/PR triggers, human approval questions, concurrency pools, checkpoints, and resume/cancel operations.
+- The external MCP interface lets authorized outside agents inspect projects/threads and launch, message, stop, and monitor threads. Some advanced T3 tools only work for agents running inside T3; external control is not identical to full internal capability.
+- T3 can run as a background service. On macOS it starts at login and stops at logout, so unattended use requires the Mac to remain logged in and awake. Linux systemd user services can be configured to start at boot and survive logout.
+
+Strengths for CAIPCC:
+- Strong interactive coding cockpit and human-supervision experience.
+- Cross-provider agent delegation and worktree isolation.
+- Potentially useful workflow engine for coding-specific pipelines.
+- MCP integration gives CAIPCC a practical manager-mediated route.
+
+Risks/limitations:
+- It remains coding-focused, not the universal mission control plane.
+- Workflows are a Labs feature and should be tested for maturity/reliability.
+- External MCP tools have capability boundaries; do not assume every internal action is exposed.
+- A local Mac-hosted T3 service does not meet the always-on requirement if the user logs out or the machine sleeps. A remote Linux host may address this, but adds hosting and operations work.
+
+Official docs:
+- https://t3.codes/docs/subagents
+- https://t3.codes/docs/workflows
+- https://t3.codes/docs/outside-agents
+- https://t3.codes/docs/background-service
+- https://t3.codes/docs/permission-modes
+
+### OpenHands — programmable agent platform and execution foundation
+
+Current official documentation describes:
+- Agent Canvas as an open-source user-facing control surface.
+- Software Agent SDK as the agent-building foundation.
+- Agent Server as a REST/WebSocket API for remote execution, conversations, tools, and workspaces.
+- Automation Server for scheduled/event-driven workflows.
+- Local, Docker, VM, managed Cloud, and Enterprise deployment paths.
+- ACP integration for external agents such as Claude Code and Codex.
+
+Strengths for CAIPCC:
+- Strongest architectural fit of these three for a custom execution adapter and future custom developer experience.
+- API-oriented design supports CAIPCC retaining its own mission/task state and UI.
+- Multiple deployment/trust-boundary choices, including isolated Docker workspaces and remote servers.
+- Model/provider flexibility and ability to run OpenHands or external ACP agents.
+
+Risks/limitations:
+- More infrastructure and integration responsibility may fall on CAIPCC.
+- Agent Canvas is a separate interface; if used as the primary coding UI, it may compete with the future Command HQ experience.
+- Managed Cloud conversation limits and Enterprise requirements must be evaluated against actual usage.
+- SDK and Agent Server lifecycle, security, persistence, and cancellation behavior must be tested directly.
+
+Official docs:
+- https://docs.openhands.dev/overview/introduction
+- https://docs.openhands.dev/openhands/usage/agent-canvas/overview
+- https://docs.openhands.dev/sdk/arch/agent-server
+- https://docs.openhands.dev/sdk/guides/agent-server/docker-sandbox
+- https://docs.openhands.dev/openhands/usage/agent-canvas/acp-agents
+
+### Paradev — parallel development workspaces and agent manager
+
+Current official documentation confirms:
+- Separate Git worktree/branch per workspace and support for many coding agents.
+- Local, remote-host, and managed cloud workspace options.
+- CLI, TypeScript SDK, and MCP server for programmatic control.
+- MCP tools for tasks, workspaces, agents, terminals, automations, and hosts; tools include workspace creation, agent launch, transcript reading, wait/state inspection, terminal interaction, and cloud workspace lifecycle.
+- Coordinator agents can fan work out across separate workspaces, monitor remote workers, and verify structured completion/blocked reports.
+- Cloud workspaces continue when the user's laptop is closed.
+
+Strengths for CAIPCC:
+- Strong fit for parallel coding missions and isolated workstreams.
+- Particularly attractive for the user's requirement that development continue while the Mac is unavailable.
+- Broad agent compatibility reduces provider lock-in.
+- MCP/CLI/SDK interfaces make it more than a standalone UI; CAIPCC can potentially use it as a managed execution/workspace service.
+
+Risks/limitations:
+- The TypeScript SDK documentation currently labels it early alpha and not intended for production use.
+- API keys grant full organization access; credentials must remain server-side and be protected by a CAIPCC broker.
+- Cloud workspaces require paid plans and consume organization cloud usage; model/provider quotas and costs remain separate.
+- Verify exact create/launch/monitor/resume/cancel semantics, cloud-host lifecycle, and event delivery in a hands-on integration test.
+
+Official docs:
+- https://docs.paradev.com/
+- https://docs.paradev.com/mcp-server
+- https://docs.paradev.com/agent-integration
+- https://docs.paradev.com/cloud-workspaces
+- https://docs.paradev.com/orchestration
+- https://docs.paradev.com/sdk/getting-started
+
+### Preliminary role assessment — not a winner selection
+
+| Dimension | T3 Code | OpenHands | Paradev |
+|---|---|---|---|
+| Human coding cockpit | Strong | Strong via Agent Canvas | Strong |
+| Parallel agent/worktree management | Strong | Supported; setup depends on backend/Canvas | Core strength |
+| Direct programmatic execution | MCP/CLI/workflows, with boundaries | Strong SDK + Agent Server APIs | MCP/CLI/SDK, SDK early alpha |
+| Cloud/remote execution | Remote host; requires always-on host | VM, Docker, Cloud, Enterprise | Managed cloud and remote hosts |
+| Workflow automation | T3 Workflows (Labs) | Automation Server | Automations |
+| Custom CAIPCC adapter potential | Good manager adapter | Very strong execution adapter | Good manager/workspace adapter |
+| Main concern | Coding-specific; server availability | More integration/operations responsibility | SDK maturity and broad API-key scope |
+
+### Current working hypothesis
+
+Do not choose one of these as the CAIPCC command structure. CAIPCC remains the authority and Command HQ.
+
+- **OpenHands** is the strongest candidate to investigate as a programmable execution foundation.
+- **Paradev** is the strongest candidate to investigate as a ready-made parallel development manager and cloud workspace provider.
+- **T3 Code** is a strong candidate for a human-facing coding cockpit and coding-specific workflow layer, especially if its Labs workflows prove reliable.
+
+It may ultimately make sense to use only one of these at first. The architecture should permit more than one adapter, but the user should not be forced to operate multiple specialist interfaces. Do not integrate all three merely because they are available.
+
+### Required hands-on bake-off before selection
+
+Use the same nontrivial but bounded repository task in each platform:
+1. Launch an implementation agent and an independent reviewer.
+2. Give them separate branches/worktrees.
+3. Require a structured task brief and acceptance criteria.
+4. Inspect progress and receive events from an external CAIPCC-like process.
+5. Send a follow-up instruction while work is running.
+6. Pause/interrupt and resume an execution.
+7. Cancel an execution and verify child workers stop correctly.
+8. Simulate a failed agent, lost connection, and host restart.
+9. Verify artifact collection, branch/PR creation, and review evidence.
+10. Run unattended with the Mac shut down or logged out, where supported.
+11. Test approval boundaries and least-privilege credentials.
+12. Record setup time, reliability, usability, concurrency, cost, and integration effort.
+
+Do not call a product the winner until the actual test has been run.
