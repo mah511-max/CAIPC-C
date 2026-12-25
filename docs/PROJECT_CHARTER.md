@@ -124,3 +124,93 @@ When continuing:
 - Preserve accepted decisions unless new evidence or the user changes them.
 - Clearly distinguish confirmed facts, hypotheses, recommendations, and open questions.
 - Update the repository when the user explicitly asks to preserve a new decision or major design development.
+
+
+## 11. Mission-Oriented AI Command & Control
+
+The accepted working concept is **Mission-Oriented AI Command & Control**. CAIPCC should behave like a unified command environment for organizing and supervising work, rather than a chat interface that merely forwards prompts to agents.
+
+### One Command HQ, specialist areas on demand
+
+The user should normally open one primary interface: **Command HQ**. It presents the overall operational picture and is the main point of contact with the Chief of Staff. From Command HQ, the user can drill into a mission, specialist team, development environment, forward operations post, logistics area, or other detailed view when desired.
+
+The user should not have to open and coordinate many disconnected AI applications just to manage the system. Specialized external applications may remain useful for capabilities that justify them, but CAIPCC should provide the unified entry point and system-wide picture. Specialist interfaces should be accessible as deliberate destinations, not mandatory separate command centers.
+
+### Dynamic mission formations
+
+Organization should vary with the mission. Different mission categories can require different organizational formations, command relationships, specialist roles, and operating procedures. A reconnaissance-oriented operation, direct-action operation, sustained engineering effort, research mission, learning mission, or business-operations mission should not be forced into one universal hierarchy.
+
+The military analogy is useful for thinking about specialization, command authority, task organization, and operational support. It is not a requirement to reproduce military ranks, unit names, or a fixed battalion/company/platoon structure in software.
+
+A formation describes the broad organizational pattern suitable for a mission category. A mission template is a reusable, configurable blueprint for a particular operation or workflow within that pattern.
+
+### Mission templates as modular blueprints
+
+A mission template may define:
+- Mission purpose, desired end state, scope, and non-goals.
+- Formation type and command/reporting relationships.
+- Required and optional roles/capabilities.
+- Role responsibilities and handoff rules.
+- Task decomposition patterns and dependencies.
+- Standard operating procedures and workflow stages.
+- Required tools, execution environments, and integrations.
+- Workspace/data boundaries and permission ceilings.
+- Verification, quality gates, and completion criteria.
+- Approval requirements, escalation rules, and reporting cadence.
+- Expected artifacts and after-action/lessons-learned capture.
+
+Templates must be modular. The Chief of Staff should be able to select an existing template, configure its scale and roles, combine compatible templates, or propose a new template/formation when existing patterns do not fit. New templates should be reviewed and versioned rather than silently changing the system's standard procedures.
+
+### Right-sized, temporary organizations
+
+A mission may use one agent, a lead plus a few specialists, multiple coordinated teams, or a more elaborate structure. The system should create only the roles and coordination overhead the mission warrants. Roles are responsibilities/capabilities, not a promise that every role requires a permanently running model instance. Agents can be assigned, reassigned, combined, or released as mission needs change.
+
+### Chief of Staff responsibility
+
+The Chief of Staff is the user's primary collaborator and the system's central planning/coordination role. It should:
+1. Understand the objective and relevant workspace context.
+2. Ask focused questions and clarify requirements, circumstances, constraints, and desired outcomes.
+3. Assess feasibility, risks, dependencies, and tradeoffs.
+4. Recommend a mission type and formation.
+5. Select, adapt, combine, or propose mission templates.
+6. Produce work orders, assign responsibilities, and choose execution paths.
+7. Monitor progress, detect blockers, coordinate changes, and preserve mission state.
+8. Separate implementation from independent verification where appropriate.
+9. Escalate decisions requiring user authority and report outcomes with evidence.
+10. Capture lessons, decisions, and reusable procedures.
+
+The Chief of Staff may act independently within an explicitly authorized scope. It must not confuse autonomy with authority to take consequential actions.
+
+### Live command dashboard
+
+A live dashboard is an accepted long-term product requirement and the visual command surface for Command HQ. It should provide an operational picture rather than merely a list of chat conversations.
+
+Expected views include:
+- Active missions, objectives, status, priority, and health.
+- Current formation/organization chart and role assignments.
+- Agent availability, activity, capabilities, and workload.
+- Task hierarchy, dependencies, handoffs, and critical path.
+- Live progress, recent events, blockers, and exceptions.
+- Approval queue and actions awaiting the user.
+- Alerts, escalations, deadlines, and mission risks.
+- Artifacts, reports, diffs, evidence, and after-action records.
+- Workspace selector and clear context/permission boundaries.
+- Drill-down into a mission or specialist area without losing the system-wide view.
+
+The dashboard should support live updates and meaningful drill-down, but it should not be built before the underlying task, event, mission, and permission models are stable. It is a core destination in the roadmap, not a reason to prematurely build a complex frontend.
+
+## 12. Foundational design principles — governing doctrine
+
+These nine principles are accepted and should remain prominent in project documentation, architecture reviews, implementation decisions, and future tradeoff discussions:
+
+1. **You retain ultimate authority.** The system is accountable to you, not autonomous for its own sake.
+2. **Mission-oriented organization.** Structure is determined by the objective, scale, complexity, and risk.
+3. **Right-sized teams.** Don't create unnecessary agents, managers, or workflows.
+4. **Separation of responsibilities.** Planning, execution, verification, and authorization should not automatically be the same responsibility.
+5. **Independent execution.** Missions should continue when you are unavailable, within their authorized limits.
+6. **Replaceable infrastructure.** Changing a model, harness, or provider shouldn't require redesigning the whole system.
+7. **Persistent institutional knowledge.** Lessons, decisions, procedures, and mission history should accumulate.
+8. **Human oversight where it matters.** Financial commitments, public communications, deployments, and other consequential actions need appropriate authorization.
+9. **Adaptability.** The system should be able to propose new mission structures when existing templates don't fit.
+
+These principles are governing constraints, not aspirational slogans. If a proposed implementation conflicts with them, the conflict must be identified and justified before proceeding.
