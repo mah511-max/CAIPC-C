@@ -31,7 +31,7 @@ Still required: review the contract against the first real Codex run and ensure 
 
 ### Step 2 — Codex TypeScript SDK proof of concept
 
-**Initial adapter and disposable smoke test committed; not yet run locally.**
+**Initial adapter and disposable smoke test committed. GitHub Actions type-check passes; the live Codex smoke test remains unrun.**
 
 The smoke test creates a temporary Git repository, asks Codex to create one TypeScript file, streams normalized events, inspects workspace changes, and removes the temporary directory. It requires Node.js, Git, the Codex CLI, and an authenticated Codex session.
 
