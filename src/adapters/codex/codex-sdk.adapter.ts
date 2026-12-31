@@ -1,16 +1,30 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { Codex } from "@openai/codex-sdk";
 import type {
-  ExecutionAdapter, ExecutionCapability, ExecutionEvent,
-  ExecutionRequest, ExecutionResult,
+  ExecutionAdapter, ExecutionCapability, ExecutionEvent, ExecutionRequest,
+  ExecutionResult, ExecutionStatus, ExecutionArtifact,
 } from "../../core/execution/contracts.js";
 import { createExecutionEvent } from "../../core/execution/normalize.js";
 
+const execFileAsync = promisify(execFile);
 type UnknownRecord = Record<string, unknown>;
+type CodexThread = ReturnType<Codex["startThread"]>;
 
 function asRecord(value: unknown): UnknownRecord | undefined {
-  return typeof value === "object" && value !== null
-    ? value as UnknownRecord
-    : undefined;
+  return typeof value === "object" && value !== null ? value as UnknownRecord : undefined;
+}
+
+function extractText(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  const record = asRecord(value);
+  if (!record) return undefined;
+  if (typeof record.text === "string") return record.text;
+  if (Array.isArray(record.content)) {
+    const parts = record.content.map(extractText).filter((part): part is string => Boolean(part));
+    if (parts.length) return parts.join("\n");
+  }
+  return undefined;
 }
 
 function normalizeSdkEvent(executionId: string, event: unknown): ExecutionEvent {
@@ -30,9 +44,10 @@ function normalizeSdkEvent(executionId: string, event: unknown): ExecutionEvent 
     });
   }
   if (eventType === "item.completed") {
+    const item = asRecord(record?.item);
     return createExecutionEvent(executionId, "execution.output", {
-      message: "Codex completed an execution item.",
-      data: { providerEventType: eventType, item: record?.item },
+      message: extractText(item) ?? "Codex completed an execution item.",
+      data: { providerEventType: eventType, itemType: item?.type },
     });
   }
   return createExecutionEvent(executionId, "execution.progress", {
@@ -42,21 +57,66 @@ function normalizeSdkEvent(executionId: string, event: unknown): ExecutionEvent 
 }
 
 /**
- * Initial local Codex adapter.
- * Requires a pre-created, isolated Git workspace and a signed-in Codex CLI.
- * CAIPCC must validate workspace ownership and permissions before calling it.
+ * Initial local Codex adapter. It requires a pre-created, isolated Git workspace
+ * and a signed-in Codex CLI. The control plane must authorize the workspace first.
  */
 export class CodexSdkAdapter implements ExecutionAdapter {
   readonly id = "codex-sdk";
   readonly capabilities: ReadonlySet<ExecutionCapability> = new Set([
-    "start", "resume", "stream-events", "follow-up", "interrupt", "close",
+    "start", "resume", "stream-events", "follow-up", "status",
+    "interrupt", "artifacts", "close",
   ]);
+
+  private readonly statuses = new Map<string, ExecutionStatus>();
+  private readonly controllers = new Map<string, AbortController>();
+  private readonly workspaces = new Map<string, string>();
+  private readonly threads = new Map<string, CodexThread>();
 
   async healthCheck(): Promise<{ ok: boolean; detail?: string }> {
     return {
       ok: true,
       detail: "Adapter loaded. CLI authentication is verified on first execution.",
     };
+  }
+
+  async getStatus(executionId: string): Promise<ExecutionStatus> {
+    return this.statuses.get(executionId) ?? "unknown";
+  }
+
+  async interrupt(executionId: string): Promise<boolean> {
+    const controller = this.controllers.get(executionId);
+    if (!controller) return false;
+    controller.abort();
+    this.statuses.set(executionId, "interrupted");
+    return true;
+  }
+
+  async collectArtifacts(executionId: string): Promise<ExecutionArtifact[]> {
+    const workspacePath = this.workspaces.get(executionId);
+    if (!workspacePath) return [];
+
+    const [tracked, untracked] = await Promise.all([
+      execFileAsync("git", ["diff", "--name-only", "HEAD"], { cwd: workspacePath }),
+      execFileAsync("git", ["ls-files", "--others", "--exclude-standard"], { cwd: workspacePath }),
+    ]);
+
+    const paths = new Set(
+      [...tracked.stdout.split("\n"), ...untracked.stdout.split("\n")]
+        .map((path) => path.trim())
+        .filter(Boolean),
+    );
+    return [...paths].map((path) => ({
+      name: path.split("/").at(-1) ?? path,
+      path,
+      metadata: { workspacePath },
+    }));
+  }
+
+  async close(executionId: string): Promise<void> {
+    const thread = this.threads.get(executionId);
+    if (thread) await thread.close().catch(() => undefined);
+    this.threads.delete(executionId);
+    this.controllers.delete(executionId);
   }
 
   async execute(
@@ -66,6 +126,10 @@ export class CodexSdkAdapter implements ExecutionAdapter {
     const startedAt = new Date().toISOString();
     const executionId = request.taskId;
     const codex = new Codex();
+    const controller = new AbortController();
+    const signal = request.signal
+      ? AbortSignal.any([request.signal, controller.signal])
+      : controller.signal;
 
     const thread = request.externalSessionId
       ? codex.resumeThread(request.externalSessionId, {
@@ -77,19 +141,21 @@ export class CodexSdkAdapter implements ExecutionAdapter {
           sandboxMode: "workspace-write",
         });
 
+    this.controllers.set(executionId, controller);
+    this.workspaces.set(executionId, request.workspacePath);
+    this.threads.set(executionId, thread);
+    this.statuses.set(executionId, "running");
+
     await onEvent(createExecutionEvent(executionId, "execution.started", {
       message: "Codex execution started.",
       data: { adapterId: this.id },
     }));
 
-    let status: ExecutionResult["status"] = "completed";
+    let status: ExecutionStatus = "completed";
     let finalResponse: string | undefined;
 
     try {
-      const { events } = await thread.runStreamed(request.prompt, {
-        ...(request.signal ? { signal: request.signal } : {}),
-      });
-
+      const { events } = await thread.runStreamed(request.prompt, { signal });
       for await (const event of events) {
         const normalized = normalizeSdkEvent(executionId, event);
         if (normalized.type === "execution.failed") status = "failed";
@@ -97,27 +163,31 @@ export class CodexSdkAdapter implements ExecutionAdapter {
         if (normalized.type === "execution.output" && normalized.message) {
           finalResponse = normalized.message;
         }
+        if (normalized.type === "execution.completed") status = "completed";
         await onEvent(normalized);
       }
     } catch (error) {
-      status = request.signal?.aborted ? "interrupted" : "failed";
+      status = signal.aborted ? "interrupted" : "failed";
       const message = error instanceof Error ? error.message : String(error);
       await onEvent(createExecutionEvent(
         executionId,
         status === "interrupted" ? "execution.interrupted" : "execution.failed",
         { message },
       ));
-    } finally {
-      await thread.close().catch(() => undefined);
     }
+
+    this.statuses.set(executionId, status);
+    const artifacts = await this.collectArtifacts(executionId).catch(() => []);
+    const externalSessionId = thread.id;
+    await this.close(executionId);
 
     return {
       executionId,
       adapterId: this.id,
       status,
-      ...(thread.id ? { externalSessionId: thread.id } : {}),
+      ...(externalSessionId ? { externalSessionId } : {}),
       ...(finalResponse ? { finalResponse } : {}),
-      artifacts: [],
+      artifacts,
       startedAt,
       completedAt: new Date().toISOString(),
     };
