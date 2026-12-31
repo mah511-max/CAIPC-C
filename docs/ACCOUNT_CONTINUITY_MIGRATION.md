@@ -9,6 +9,19 @@ Help the user choose one primary ChatGPT account and make its working context as
 
 The goal is not merely to copy a biography. The destination account should resume active projects and collaborate at a comparable level without feeling like a new engineer has joined halfway through.
 
+## Official ChatGPT account-transfer limitations
+
+OpenAI's current Help Center guidance confirms that accounts cannot be fully merged. Exported conversations can be uploaded to another personal account as reference, but this does not recreate individual chats, restore the sidebar, or transfer subscriptions, settings, memories, GPTs, files, or workspace access.
+
+Before purchasing Plus, choose the destination account. A subscription cannot be transferred to another account; switching accounts does not share billing or memory.
+
+Official guidance:
+- Exporting account data: https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data
+- Using exported conversations in another account: https://help.openai.com/en/articles/9106926-transfer-exported-conversations-between-chatgpt-accounts
+- Subscription/account changes: https://help.openai.com/en/articles/20001056-troubleshooting-chatgpt-subscription-access-and-account-changes
+
+An export requested in ChatGPT settings is available to eligible personal Free, Go, Plus, and Pro accounts. OpenAI says exports can take up to seven days; the download link from settings expires after 24 hours. Keep the ZIP private and inspect it before deleting or abandoning any source account.
+
 ## Important boundaries
 
 - ChatGPT cannot directly inspect another ChatGPT account's private conversations or memory just because the user owns both accounts.
