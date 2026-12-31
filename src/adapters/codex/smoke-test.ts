@@ -29,7 +29,6 @@ async function main(): Promise<void> {
         workspacePath,
         prompt:
           "Create hello.ts exporting a function greet(name: string): string that returns a friendly greeting. Do not modify any other file. Do not access files outside this workspace.",
-        timeoutMs: 120_000,
       },
       async (event) => {
         const detail = event.message ? ` — ${event.message.slice(0, 160)}` : "";
