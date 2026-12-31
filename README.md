@@ -22,6 +22,7 @@ Do not build a complete custom agent harness at the outset. Do not make any one 
 - [Roadmap and experiments](docs/ROADMAP_AND_EXPERIMENTS.md)
 - [Immediate implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Execution adapter bake-off](docs/EXECUTION_ADAPTER_BAKEOFF.md)
+- [KAID — Knowledge and Intelligence Directorate](docs/KAID_KNOWLEDGE_AND_INTELLIGENCE.md)
 - [Personal account continuity migration](docs/ACCOUNT_CONTINUITY_MIGRATION.md)
 - [First mission candidates](docs/FIRST_MISSION_CANDIDATES.md)
 
@@ -49,6 +50,7 @@ Mission organization is dynamic. Different mission types may need fundamentally 
 
 - One primary Command HQ/interface; specialist views are available on demand.
 - CAIPCC owns cross-domain task state, workspaces, permissions, coordination, approvals, and audit.
+- KAID provides the persistent, provenance-aware knowledge and intelligence capability across approved sources and workspaces.
 - A Chief of Staff collaborates with the user to clarify objectives, design missions, organize teams, and supervise execution.
 - Mission-specific formations and templates determine roles, reporting, workflows, tools, and approval boundaries.
 - Execution can be manager-mediated (e.g. T3/Paradev) or direct (e.g. Codex App Server/SDK, OpenHands), or a hybrid.
@@ -74,6 +76,7 @@ The initial stack is **TypeScript-first modular monolith** (Node.js backend + Ty
 3. Run the same execution tests against Codex App Server and OpenHands Agent Server.
 4. Prototype the Chief of Staff runtime behind a narrow CAIPCC tool interface.
 5. Build the first Command HQ mission view.
-6. Pilot a bounded ZND research/monitoring workflow.
+6. Establish KAID's minimum viable knowledge model and secure ingestion boundaries in parallel, without blocking Command HQ or execution work.
+7. Pilot a bounded ZND research/monitoring workflow.
 
 See [Immediate Implementation Plan](docs/IMPLEMENTATION_PLAN.md).
