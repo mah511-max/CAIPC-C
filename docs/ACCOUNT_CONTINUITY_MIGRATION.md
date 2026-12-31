@@ -78,6 +78,21 @@ Test the destination account by asking it to:
 - Explain the user's collaboration and writing preferences.
 - Continue a selected long-running project from its latest checkpoint.
 
+
+## Proposed mission formation
+
+Treat the consolidation as a dedicated **Personal Continuity Migration** mission, not one giant summarization prompt. Right-size the team to the size and complexity of the exports.
+
+Suggested roles:
+1. **Archive Intake / Archivist:** inventory exports, preserve provenance, extract conversations and attachments, and build a searchable index.
+2. **Project Historians:** independently reconstruct major domains such as CAIPCC, ZND/Imerion, university/learning, and other recurring projects from source conversations.
+3. **Working-Style Analyst:** identify durable collaboration preferences, communication style, decision patterns, and expectations from repeated user statements.
+4. **Temporal and Contradiction Auditor:** distinguish current state from old plans, flag contradictions, detect duplicate facts, and avoid treating assistant guesses as user-confirmed facts.
+5. **Knowledge Architect / Synthesizer:** produce the canonical continuity package and link related decisions, projects, and people.
+6. **Continuity QA:** test the destination account against representative tasks and report gaps before migration is considered complete.
+
+The Chief of Staff should coordinate the work, maintain a source-to-claim trail, and ask the user to adjudicate material conflicts. The user approves the final package and destination account.
+
 ## Definition of done
 
 - Source accounts have been inventoried and exported.
