@@ -729,3 +729,40 @@ Before committing long-term, compare the $20 tiers using the same real tasks:
 6. Track usage exhaustion, resets, response quality, latency, context continuity, and how often the user must switch applications.
 
 The subscription choice is reversible and should be revisited after real use. It does not lock CAIPCC into that provider.
+
+
+## 19. Language and Stage 2 implementation decision — 2026-12-31
+
+### Language decision
+
+The original Python + FastAPI proposal was a reasonable default, but it was not selected because models perform better in Python. That is not a valid language-selection criterion.
+
+**Revised working choice: TypeScript-first modular monolith.** Use TypeScript for both the backend/API and Command HQ web UI, with PostgreSQL for operational state. The official Codex TypeScript SDK fits the Node.js backend; Hermes, T3, and Paradev expose HTTP/MCP integration surfaces; OpenHands offers Python, TypeScript, and REST APIs. Add Python only for a concrete Python-native integration or worker that justifies the additional runtime.
+
+This reduces the number of languages the owner must learn and maintain. Revisit only if hands-on testing shows a material advantage elsewhere.
+
+References:
+- https://learn.chatgpt.com/docs/codex-sdk
+- https://learn.chatgpt.com/docs/app-server
+- https://github.com/OpenHands/software-agent-sdk
+- https://t3.codes/docs/outside-agents
+- https://docs.paradev.com/mcp-server
+
+### Stage 2: three implementation steps
+
+1. **Adapter contract:** define provider-neutral execution lifecycle, normalized events, artifact references, interruption/resumption semantics, and durable external IDs.
+2. **Codex TypeScript SDK proof of concept:** execute a bounded task in a disposable workspace; persist thread ID; stream events; resume; collect diffs/results; test cancellation and restart recovery.
+3. **App Server and OpenHands comparison:** run the same acceptance suite against Codex App Server and OpenHands Agent Server; choose the first operational adapter based on safety, reliability, recovery, and cloud execution needs.
+
+The TypeScript SDK is the first experiment, not an irreversible backend commitment. No adapter should become the CAIPCC system of record.
+
+### ChatGPT Plus and unattended execution
+
+ChatGPT Plus at $20/month is useful for direct ChatGPT and Codex usage. It does not include general OpenAI API usage for a separately deployed CAIPCC service. API usage and budgets must be configured separately. A locally signed-in Codex CLI/SDK workflow may use the ChatGPT plan's Codex allowance, but it depends on the signed-in environment and its usage limits; it should not be treated as an unlimited unattended cloud backend.
+
+Before unattended ZND missions, CAIPCC needs:
+- An always-on remote execution host or managed workspace.
+- Separate API/provider credentials where needed.
+- Per-workspace tool permissions and spend caps.
+- Durable logs and mission state.
+- Explicit approval gates for public communications, financial commitments, deployments, account/security changes, and other consequential actions.
