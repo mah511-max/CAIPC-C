@@ -62,7 +62,7 @@ The repository now contains the first TypeScript source scaffold:
 - Disposable-workspace Codex smoke test.
 - TypeScript compiler configuration and package scripts.
 
-This is committed source, not yet a verified working integration. Run the local setup and smoke test in the implementation plan before treating the adapter as operational.
+This is committed source and the GitHub Actions TypeScript type-check now passes. The Codex smoke test has not yet been run against a signed-in user environment; do that locally before treating the adapter as operational.
 
 The initial stack is **TypeScript-first modular monolith** (Node.js backend + TypeScript web UI), PostgreSQL for operational state, and Docker Compose for local development. Add Python workers only when a specific Python-native capability justifies another runtime. Language choice is for maintainability and ecosystem fit, not model readability.
 
