@@ -12,11 +12,15 @@ async function main(): Promise<void> {
 
   try {
     await execFileAsync("git", ["init", "--quiet"], { cwd: workspacePath });
+    await execFileAsync("git", ["config", "user.name", "CAIPCC Smoke Test"], { cwd: workspacePath });
+    await execFileAsync("git", ["config", "user.email", "caipcc-smoke@example.invalid"], { cwd: workspacePath });
     await writeFile(
       join(workspacePath, "README.md"),
       "# CAIPCC disposable Codex test\n\nThis directory is temporary.\n",
       "utf8",
     );
+    await execFileAsync("git", ["add", "README.md"], { cwd: workspacePath });
+    await execFileAsync("git", ["commit", "-m", "Initial disposable workspace"], { cwd: workspacePath });
 
     const adapter = new CodexSdkAdapter();
     const result = await adapter.execute(
