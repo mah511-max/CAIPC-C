@@ -373,3 +373,68 @@ Compare:
 Current provisional recommendation: ChatGPT Plus narrowly for broad daily usage and its integrated Chat/Work + Codex + Codex Cloud ecosystem; Claude Pro if coding-agent work and Claude Code/Opus access become the dominant priority. This is reversible and must be validated through a short real-task trial.
 
 Do not upgrade to high-tier Pro/Max/Ultra plans until actual usage demonstrates the need. Do not treat consumer subscription usage as the production API budget for CAIPCC.
+
+
+## 24. Immediate build plan — first operational CAIPCC slice (2026-12-31)
+
+### Stage 2: execution adapter — three steps
+
+**Step 1: Adapter contract and event model**
+- Define typed interfaces for start/status/stream/message/interrupt/resume/artifacts/close.
+- Define normalized event types and external execution record.
+- Define workspace and policy inputs.
+- Add mock adapter tests before connecting a real agent.
+
+**Step 2: Codex TypeScript SDK prototype**
+- Use a disposable repository/worktree.
+- Dispatch one bounded coding task.
+- Persist the Codex thread ID.
+- Stream events and record them.
+- Continue/resume the thread.
+- Test sandbox boundaries, cancellation, artifact collection, and process restart behavior.
+
+**Step 3: App Server and OpenHands bake-off**
+- Run the same task and acceptance suite against Codex App Server and OpenHands Agent Server.
+- Test approval interaction, steering, isolation, remote workspace lifecycle, recovery, and costs.
+- Select one initial operational adapter; retain the others as candidates.
+
+### Next stages after Stage 2
+
+**Stage 3 — Chief of Staff connection**
+- Prototype Hermes through its API Server or TUI Gateway.
+- Expose only a narrow CAIPCC tool interface.
+- Let it propose missions and formations; CAIPCC validates and stores them.
+- Stream progress and route approvals through CAIPCC.
+
+**Stage 4 — Command HQ dashboard**
+- Build one web application with mission overview, task/agent status, event timeline, approvals, workspace selector, and mission detail.
+- Avoid separate dashboards for every runtime; specialized tools remain optional drill-downs, not required daily destinations.
+
+**Stage 5 — ZND pilot and safe autonomy**
+- Start with a ZND workspace and one recurring research/monitoring workflow.
+- Add scheduled runs and notifications.
+- Allow autonomous read/research/report/draft work within scoped permissions.
+- Require approval for public posting/sending, spending, deployments, destructive changes, or account/security changes.
+- Test a long-running task on an always-on remote host.
+
+**Stage 6 — Expand**
+- Add reusable mission templates, dynamic formations, second execution backend, independent verification, more ZND workflows, then personal/university workspaces.
+- Add voice/mobile/phone escalation only after the core is dependable.
+
+### Indicative delivery windows
+
+These are planning estimates for a focused solo build with AI coding assistance, not guarantees:
+- **First technical proof:** 1–3 focused days once local development is set up and credentials are available.
+- **Useful local MVP:** roughly 1–2 weeks: one workspace, mission/task records, one agent adapter, live event/status view, and basic controls.
+- **Useful ZND pilot with unattended remote execution:** roughly 2–4 weeks, assuming provider credentials, remote hosting, and the required integrations are available.
+- **More dependable multi-agent automation:** roughly 4–8+ weeks, depending on recovery, permission boundaries, integrations, and the number of workflows.
+
+The first MVP is not a fully autonomous digital organization. Start with bounded research, monitoring, analysis, report generation, and draft preparation. Expand autonomy only after logs, permissions, approvals, and recovery have been tested.
+
+### Operational dependency checklist
+- Local development environment and repository checkout.
+- Node.js LTS, package manager, Docker, Git.
+- PostgreSQL in Docker Compose.
+- Codex CLI signed in for the initial subscription-backed prototype, or API credentials for a separately billed API path.
+- Later: remote Linux host/managed workspace, provider API credentials, encrypted secret handling, backup and monitoring.
+- No production secrets in source control, prompts, or agent-visible workspaces.
