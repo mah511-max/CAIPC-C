@@ -66,3 +66,6 @@ The next milestone is a working vertical slice, not another long architecture-on
 Current stack hypothesis: **TypeScript-first modular monolith** (Node.js backend + TypeScript web UI), PostgreSQL for operational state, and Docker Compose for local development. Add Python workers only when a specific Python-native agent/data capability justifies another runtime. Language choice is for maintainability and ecosystem fit, not because an AI model needs a particular language.
 
 See [Implementation Plan](docs/IMPLEMENTATION_PLAN.md).
+
+- [Local setup and Codex smoke test](docs/LOCAL_SETUP.md)
+- [Execution adapter contract](docs/EXECUTION_ADAPTER_CONTRACT.md)
