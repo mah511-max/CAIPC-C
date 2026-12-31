@@ -23,6 +23,7 @@ Do not build a complete custom agent harness at the outset. Do not make any one 
 - [Immediate implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Execution adapter bake-off](docs/EXECUTION_ADAPTER_BAKEOFF.md)
 - [Personal account continuity migration](docs/ACCOUNT_CONTINUITY_MIGRATION.md)
+- [First mission candidates](docs/FIRST_MISSION_CANDIDATES.md)
 
 ## Foundational design principles
 
