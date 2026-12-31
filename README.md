@@ -2,15 +2,15 @@
 
 **Custom AI Personal Command and Control** — working project concept and repository label.
 
-CAIPCC is a proposed personal AI command-and-control environment for coordinating agents across learning, software development, research, personal work, and organizational operations.
+CAIPCC is a personal AI command-and-control environment for coordinating agents across learning, software development, research, personal work, and organizational operations.
 
-The project is in architecture discovery. The name is provisional; "NEXUS" was only a conversational codename, not an existing product or final brand.
+The project name is provisional; "NEXUS" was only a conversational codename, not an existing product or final brand.
 
 ## Current architectural direction
 
 Build a **custom control plane around existing execution frameworks**.
 
-CAIPCC should own workspaces, task records, agent registry, permissions, orchestration, memory organization, approvals, and audit history. Existing systems such as T3 Code, Paradev, OpenHands, Codex, Claude Code, and Hermes can provide specialized interfaces or execution runtimes.
+CAIPCC owns workspaces, task records, agent registry, permissions, orchestration, memory organization, approvals, and audit history. Existing systems such as T3 Code, Paradev, OpenHands, Codex, Claude Code, and Hermes can provide specialized interfaces or execution runtimes.
 
 Do not build a complete custom agent harness at the outset. Do not make any one coding manager the permanent source of truth.
 
@@ -20,6 +20,9 @@ Do not build a complete custom agent harness at the outset. Do not make any one 
 - [Architecture and technical specification](docs/ARCHITECTURE.md)
 - [Decisions and open questions](docs/DECISIONS_AND_OPEN_QUESTIONS.md)
 - [Roadmap and experiments](docs/ROADMAP_AND_EXPERIMENTS.md)
+- [Immediate implementation plan](docs/IMPLEMENTATION_PLAN.md)
+- [Execution adapter bake-off](docs/EXECUTION_ADAPTER_BAKEOFF.md)
+- [Personal account continuity migration](docs/ACCOUNT_CONTINUITY_MIGRATION.md)
 
 ## Foundational design principles
 
@@ -37,7 +40,7 @@ These are the project's governing principles and should guide architecture, impl
 
 ## Mission-oriented command model
 
-CAIPCC is being designed as a **Mission-Oriented AI Command & Control** environment. One primary Command HQ is the normal user interface. From it, the user can inspect and enter specialist mission views, development workspaces, forward operations views, logistics, or other functional areas when useful. Separate specialist products may still be opened when their capabilities justify it, but the user should not have to operate a collection of disconnected AI apps.
+CAIPCC is a **Mission-Oriented AI Command & Control** environment. One primary Command HQ is the normal user interface. From it, the user can inspect and enter specialist mission views, development workspaces, forward operations views, logistics, or other functional areas when useful. Separate specialist products may still be opened when their capabilities justify it, but the user should not have to operate a collection of disconnected AI apps.
 
 Mission organization is dynamic. Different mission types may need fundamentally different formations, not merely different agents in an identical hierarchy. Mission templates are modular blueprints that can be selected, combined, customized, or proposed when a new structure is needed. The military analogy is a design aid for specialization and command relationships, not a literal software hierarchy.
 
@@ -49,20 +52,27 @@ Mission organization is dynamic. Different mission types may need fundamentally 
 - Mission-specific formations and templates determine roles, reporting, workflows, tools, and approval boundaries.
 - Execution can be manager-mediated (e.g. T3/Paradev) or direct (e.g. Codex App Server/SDK, OpenHands), or a hybrid.
 - Existing models, runtimes, and execution systems remain replaceable.
-- A live command dashboard is a core long-term interface: missions, formations, agents, dependencies, progress, blockers, approvals, alerts, and artifacts.
+- A live command dashboard is a core interface requirement: missions, formations, agents, dependencies, progress, blockers, approvals, alerts, and artifacts.
 
-## Status
+## Implementation status — 2026-12-31
 
-No final product name, Chief of Staff runtime/model, coding manager, cloud provider, or subscription has been selected. The mission-oriented command model, dynamic formations/templates, single Command HQ principle, and live dashboard direction are accepted design directions. See the decisions document for current recommendations and unresolved questions.
+The repository now contains the first TypeScript source scaffold:
+- Provider-neutral execution contracts and normalized events.
+- Initial Codex TypeScript SDK adapter.
+- Disposable-workspace Codex smoke test.
+- TypeScript compiler configuration and package scripts.
 
+This is committed source, not yet a verified working integration. Run the local setup and smoke test in the implementation plan before treating the adapter as operational.
 
-## Immediate implementation direction (2026-12-31)
+The initial stack is **TypeScript-first modular monolith** (Node.js backend + TypeScript web UI), PostgreSQL for operational state, and Docker Compose for local development. Add Python workers only when a specific Python-native capability justifies another runtime. Language choice is for maintainability and ecosystem fit, not model readability.
 
-The next milestone is a working vertical slice, not another long architecture-only phase:
-1. Define a provider-neutral execution adapter and normalized event contract.
-2. Prototype a TypeScript Codex SDK adapter for a bounded task.
-3. Test Codex App Server and OpenHands against the same contract; select the first reliable local/remote execution path.
+## Current priorities
 
-Current stack hypothesis: **TypeScript-first modular monolith** (Node.js backend + TypeScript web UI), PostgreSQL for operational state, and Docker Compose for local development. Add Python workers only when a specific Python-native agent/data capability justifies another runtime. Language choice is for maintainability and ecosystem fit, not because an AI model needs a particular language.
+1. Run the TypeScript check and Codex smoke test locally.
+2. Fix integration issues and persist provider thread IDs in CAIPCC state.
+3. Run the same execution tests against Codex App Server and OpenHands Agent Server.
+4. Prototype the Chief of Staff runtime behind a narrow CAIPCC tool interface.
+5. Build the first Command HQ mission view.
+6. Pilot a bounded ZND research/monitoring workflow.
 
-See [Implementation Plan](docs/IMPLEMENTATION_PLAN.md).
+See [Immediate Implementation Plan](docs/IMPLEMENTATION_PLAN.md).
