@@ -1013,3 +1013,37 @@ Do not build all adapters simultaneously. Reuse the same contract and acceptance
 ### Stage 2 exit criteria
 
 A real bounded task can be dispatched from CAIPCC, tracked durably, interrupted or resumed where supported, and returned with inspectable artifacts and logs. A restart must not silently lose task state. The user can see what the agent did and what remains uncertain.
+
+
+## 29. KAID — Knowledge and Intelligence Directorate (2026-12-31)
+
+KAID is a first-class CAIPCC capability for persistent, provenance-aware knowledge and intelligence. It is not a prerequisite for the initial Command HQ or execution adapter and must be developed in parallel without becoming a delivery roadblock.
+
+KAID's purpose is to ingest authorized sources, preserve their provenance, reconstruct history, maintain structured knowledge over time, and deliver relevant context to the Chief of Staff and mission teams. It is not synonymous with Obsidian, a vector database, or a model's memory.
+
+### Recommended knowledge architecture
+
+Use a layered, portable design:
+- Private source archive for original exports and source material.
+- PostgreSQL for canonical structured records, provenance, temporal state, permissions, and audit.
+- Portable Markdown/JSON representations for human inspection and interchange.
+- Obsidian as an optional interface over Markdown, not a required database or source of truth.
+- PostgreSQL full-text search first; add semantic/vector retrieval only when a measured use case warrants it.
+- Explicit relationships and temporal links in the relational model first; adopt a graph database only if real query needs justify it.
+- Replaceable model-based extraction, synthesis, and maintenance workers.
+
+Knowledge records must distinguish user-stated facts, observations, agent inferences, and external sources; carry confidence, timestamps, workspace/sensitivity, source references, and status; and preserve contradictions and superseded history.
+
+### Security architecture
+
+Apply default-deny, least-privilege access. Grants should be scoped by agent, mission, workspace, resource, operation, and duration. Separate read, analyze, organize/write, execute, and authorize capabilities. Enforce permissions before retrieval and at execution adapters, not only in prompts.
+
+Keep credentials in a dedicated secret store or OS keychain and pass narrowly scoped references to adapters. Do not expose browser profiles, cookies, passwords, or broad filesystem access to arbitrary agents. Isolate execution workspaces, restrict network/filesystem access, treat source content as untrusted against prompt injection, and maintain auditable access and action logs. Provide revocation, expiry, and an emergency pause mechanism. Require approvals for consequential actions.
+
+KAID must validate cross-workspace denial, revocation, prompt-injection resistance, secret-leak prevention, network/tool restrictions, containment, and audit completeness before broad connector access is enabled.
+
+### Storage and delivery principle
+
+The knowledge base belongs to CAIPCC, not a ChatGPT account, provider, model, or agent runtime. ChatGPT account consolidation is one historical ingestion mission. The resulting continuity package can be imported into a selected account, but CAIPCC retains the canonical source-linked records and can supply context to any approved runtime.
+
+See [KAID — Knowledge and Intelligence Directorate](KAID_KNOWLEDGE_AND_INTELLIGENCE.md) for the detailed design, source ingestion, data model, permissions, security validation, and staged rollout.
