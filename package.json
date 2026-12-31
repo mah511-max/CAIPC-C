@@ -8,7 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts"
+    "test": "tsx --test tests/**/*.test.ts",
+    "codex:smoke": "tsx scripts/codex-smoke.ts"
   },
   "dependencies": {
     "@openai/codex-sdk": "^0.180.0"
