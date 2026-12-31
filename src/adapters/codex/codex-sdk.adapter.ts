@@ -114,7 +114,12 @@ export class CodexSdkAdapter implements ExecutionAdapter {
 
   async close(executionId: string): Promise<void> {
     const thread = this.threads.get(executionId);
-    if (thread) await thread.close().catch(() => undefined);
+    if (thread) {
+      // Some published SDK type declarations omit close() although the
+      // runtime Thread handle exposes it. Treat it as an optional capability.
+      const close = (thread as unknown as { close?: () => Promise<void> }).close;
+      if (typeof close === "function") await close.call(thread).catch(() => undefined);
+    }
     this.threads.delete(executionId);
     this.controllers.delete(executionId);
   }
