@@ -1,0 +1,18 @@
+{
+  "name": "caipcc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mission-oriented personal AI command and control",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "smoke:codex": "tsx src/adapters/codex/smoke-test.ts"
+  },
+  "dependencies": { "@openai/codex-sdk": "^0.180.0" },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
