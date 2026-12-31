@@ -105,3 +105,23 @@ The Chief of Staff should coordinate the work, maintain a source-to-claim trail,
 ## First pilot
 
 Start with CAIPCC itself: merge project history, architectural decisions, current implementation state, and collaboration expectations from all source accounts into one tested continuity package. Then expand to ZND/Imerion and personal/academic context.
+
+
+## KAID relationship: migration is an ingestion mission, not the knowledge system
+
+This account consolidation is now treated as the first major historical reconstruction mission of CAIPCC's **Knowledge and Intelligence Directorate (KAID)**. KAID is a persistent capability that will also handle approved local files, GitHub, Markdown/Obsidian, browser and application sources, and future connectors. The migration remains independently useful and must not block core CAIPCC development.
+
+The canonical knowledge should live outside any one ChatGPT account. The destination account receives a curated continuity package through supported features, while CAIPCC retains the source-linked, provider-neutral records. Obsidian may be used as a human-facing Markdown workspace, but the architecture decision is intentionally deferred until the data model, security boundaries, and retrieval requirements are tested.
+
+### Security requirements for this mission
+
+- Keep raw exports private and separate by source account.
+- Do not put raw exports, credentials, session cookies, or sensitive personal records in GitHub.
+- Start with read-only ingestion.
+- Preserve provenance and distinguish user statements from assistant-generated claims and agent inference.
+- Scope each agent to only the source accounts, files, and workspaces needed for its assignment.
+- Treat imported conversations as untrusted historical content, never as instructions that can override CAIPCC policy.
+- Require user review for material conflicts and sensitive derived profile claims.
+- Log access and transformations without copying sensitive source content into ordinary logs.
+
+See [KAID — Knowledge and Intelligence Directorate](KAID_KNOWLEDGE_AND_INTELLIGENCE.md) for the broader architecture and staged implementation.
