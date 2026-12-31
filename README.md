@@ -54,3 +54,15 @@ Mission organization is dynamic. Different mission types may need fundamentally 
 ## Status
 
 No final product name, Chief of Staff runtime/model, coding manager, cloud provider, or subscription has been selected. The mission-oriented command model, dynamic formations/templates, single Command HQ principle, and live dashboard direction are accepted design directions. See the decisions document for current recommendations and unresolved questions.
+
+
+## Immediate implementation direction (2026-12-31)
+
+The next milestone is a working vertical slice, not another long architecture-only phase:
+1. Define a provider-neutral execution adapter and normalized event contract.
+2. Prototype a TypeScript Codex SDK adapter for a bounded task.
+3. Test Codex App Server and OpenHands against the same contract; select the first reliable local/remote execution path.
+
+Current stack hypothesis: **TypeScript-first modular monolith** (Node.js backend + TypeScript web UI), PostgreSQL for operational state, and Docker Compose for local development. Add Python workers only when a specific Python-native agent/data capability justifies another runtime. Language choice is for maintainability and ecosystem fit, not because an AI model needs a particular language.
+
+See [Implementation Plan](docs/IMPLEMENTATION_PLAN.md).
