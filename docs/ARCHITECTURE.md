@@ -933,3 +933,83 @@ Run the same tasks through OpenAI and Anthropic with equivalent tools and execut
 Measure correctness, instruction adherence, completeness, source quality, clarification quality, autonomy, tool-call accuracy, failure recovery, latency, token usage, and cost per accepted result. Run at multiple effort levels and compare both equal-budget and best-quality settings.
 
 Separate pure model evaluation from native harness evaluation. Codex versus Claude Code is a different comparison from GPT versus Claude model quality.
+
+
+## 27. Implementation language and initial stack revision (2026-12-31)
+
+### Why Python was originally proposed
+
+Python was proposed because it has a mature ecosystem for agent frameworks, data processing, orchestration, and integrations, and because it is approachable for the owner to learn. It was **not** selected because an AI model is inherently better at reading or writing Python. Model capability is not a meaningful reason to choose a programming language.
+
+### Revised recommendation: TypeScript-first
+
+For the first CAIPCC implementation, use a **TypeScript-first modular monolith**:
+- Node.js + TypeScript backend/API.
+- TypeScript web application for Command HQ.
+- PostgreSQL for authoritative operational state.
+- A typed database/query layer and migrations.
+- Docker Compose for reproducible local development.
+- A provider-neutral execution adapter interface.
+- Structured logs and an event stream from the beginning.
+
+Reasons:
+1. Command HQ is fundamentally a real-time web application, so TypeScript is already required for the interface.
+2. The official Codex TypeScript SDK is a direct fit for a Node.js backend and supports starting, continuing, resuming, and streaming Codex threads.
+3. T3 and Paradev expose MCP integration surfaces; Hermes exposes HTTP/SSE and gateway interfaces. These can be integrated from TypeScript without adopting their internal implementation language.
+4. OpenHands provides Python, TypeScript, and REST APIs, so a TypeScript-first system does not exclude it.
+5. One primary language across backend and frontend reduces context switching and makes the codebase easier for the owner to navigate.
+
+Python remains a supported option for isolated workers or specific integrations where its ecosystem offers a concrete advantage. Do not introduce a second runtime merely because agent tooling often uses Python.
+
+This is a working stack decision, not a claim that TypeScript is universally superior. Reassess if a real integration or reliability test demonstrates a meaningful advantage for Python.
+
+### Official integration references
+- https://learn.chatgpt.com/docs/codex-sdk
+- https://learn.chatgpt.com/docs/app-server
+- https://github.com/OpenHands/software-agent-sdk
+- https://t3.codes/docs/outside-agents
+- https://docs.paradev.com/mcp-server
+
+## 28. Stage 2 implementation sequence: three concrete steps
+
+Stage 2 is now an implementation experiment, not just a paper comparison.
+
+### Step 1 — Define the execution adapter contract
+
+CAIPCC defines its own stable interface, independent of Codex/OpenHands/T3/Paradev. Minimum operations:
+- start(task, workspace, policy) -> execution_id
+- getStatus(execution_id)
+- streamEvents(execution_id)
+- sendMessage(execution_id, message)
+- interrupt(execution_id)
+- resume(execution_id) where supported
+- collectArtifacts(execution_id)
+- close(execution_id)
+
+Normalize external events into CAIPCC event types: queued, started, assistant message, tool activity, approval required, progress, artifact produced, completed, failed, interrupted, and unknown/reconciliation required.
+
+Each execution record stores adapter name/version, external session/thread ID, workspace ID, policy profile, timestamps, status, and artifact references. The CAIPCC task record remains authoritative.
+
+### Step 2 — Prototype the Codex TypeScript SDK adapter
+
+Use the official TypeScript SDK for a bounded task in a disposable test repository/worktree. Validate:
+- Start a task and persist its thread ID.
+- Stream progress and collect the final response/items.
+- Continue and resume the thread.
+- Apply an explicit workspace and sandbox policy.
+- Cancel/interrupt where supported.
+- Collect diffs/artifacts and test output.
+- Recover or mark the execution for reconciliation after backend restart.
+
+The SDK is the first prototype because it is the shortest route to a programmatic Codex task from the chosen TypeScript backend. This does not mean the SDK is the final product integration.
+
+### Step 3 — Compare App Server and OpenHands using the same contract
+
+- Codex App Server: test interactive event streaming, steering, interruption, approvals, and session lifecycle.
+- OpenHands Agent Server: test remote workspace creation, execution lifecycle, event streaming, artifacts, security boundaries, and provider flexibility.
+
+Do not build all adapters simultaneously. Reuse the same contract and acceptance tests. Choose the first production adapter based on reliability, permissions, recoverability, operational burden, and cost—not feature count.
+
+### Stage 2 exit criteria
+
+A real bounded task can be dispatched from CAIPCC, tracked durably, interrupted or resumed where supported, and returned with inspectable artifacts and logs. A restart must not silently lose task state. The user can see what the agent did and what remains uncertain.
