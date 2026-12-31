@@ -438,3 +438,22 @@ The first MVP is not a fully autonomous digital organization. Start with bounded
 - Codex CLI signed in for the initial subscription-backed prototype, or API credentials for a separately billed API path.
 - Later: remote Linux host/managed workspace, provider API credentials, encrypted secret handling, backup and monitoring.
 - No production secrets in source control, prompts, or agent-visible workspaces.
+
+## 2026-12-31 Codex TypeScript SDK capability clarification
+
+The current TypeScript SDK supports both buffered turns and streamed turns:
+- run() returns a completed result with finalResponse, items, and usage.
+- runStreamed() yields structured events, including completed items and turn completion/failure.
+- A supplied AbortSignal can cancel a turn.
+- onTurnStarted provides an active turn handle that can be steered while work is running.
+- Threads can be continued and resumed by their persisted thread ID.
+- Thread handles should be closed when finished to release local execution resources.
+
+This means the TypeScript SDK is capable of a useful first event-streaming prototype; App Server is not required merely to see progress. App Server remains the deeper integration choice when CAIPCC needs to own the full client protocol, approvals, authentication/session controls, and direct event handling.
+
+References:
+- https://learn.chatgpt.com/docs/codex-sdk
+- https://github.com/openai/codex/blob/main/sdk/typescript/README.md
+- https://learn.chatgpt.com/docs/app-server
+
+The first smoke test uses read-only workspace permissions and intentionally does not make edits. A later adapter must preserve this safe default and expose unsupported capabilities honestly.
